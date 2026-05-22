@@ -1,0 +1,56 @@
+# Wallet keys — NEVER commit
+*.skey
+*.vkey
+*.cert
+*.addr
+wallets/
+keys/
+**/wallet/
+**/keys/
+payment.*
+stake.*
+
+# Admin secrets / config files containing passwords
+giveaway-config.json
+*-config.json
+config.json
+.env
+.env.*
+
+# Live state / runtime data — contains user wallet addresses
+oracle_valid_codes.json
+oracle_registrations.json
+oracle_leaderboard.json
+oracle_leaderboard_history.json
+oracle_predictions.json
+oracle_code_usage.json
+codes/
+
+# Cache files
+cache-*.json
+*.cache
+
+# Logs
+*.log
+logs/
+
+# Aiken build artifacts (regenerate with `aiken build`)
+build/
+
+# Backup files
+*.bk
+*.bk-*
+*.bak
+*-canonical
+
+# Editor / OS junk
+*.swp
+*.tmp
+*~
+.DS_Store
+Thumbs.db
+
+# Transaction temp files
+tx_temp/
+*.raw
+*.signed

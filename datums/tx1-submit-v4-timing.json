@@ -1,0 +1,14 @@
+{
+  "constructor": 0,
+  "fields": [
+    {
+      "bytes": "6d73fecc7766d668bbdef833ef94123277940fbee09de633b158e1cd"
+    },
+    {
+      "bytes": "5365614f74746572"
+    },
+    {
+      "int": 670000
+    }
+  ]
+}

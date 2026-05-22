@@ -1,0 +1,58 @@
+Soracles
+========
+
+This repository contains the source code for Soracles, an on-chain ADA
+price prediction game running on the Cardano mainnet.
+
+Soracles original code is licensed under the MIT License (see LICENSE).
+
+------------------------------------------------------------------------------
+
+THIRD-PARTY CODE
+================
+
+The file `aiken/lib/oracle_datum.ak` is derived from Charli3's public
+oracle-datum-lib reference implementation:
+
+    Project: Charli3 oracle-datum-lib
+    Source:  https://github.com/Charli3-Official/oracle-datum-lib
+    License: Apache License, Version 2.0
+    Copyright: 2023 Charli3
+
+Used under the terms of the Apache License 2.0. A copy of the Apache 2.0
+license can be obtained at:
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Modifications made by GNP1 for use in Soracles are documented in the file
+header of oracle_datum.ak. The remainder of the Aiken validator code
+(oracle_prediction.ak) is original work by GNP1.
+
+------------------------------------------------------------------------------
+
+DEPENDENCIES
+============
+
+This project depends on the following at build time:
+
+  - Aiken language and standard library
+    https://github.com/aiken-lang/aiken (Apache 2.0)
+    https://github.com/aiken-lang/stdlib (Apache 2.0)
+
+  - Cardano node and CLI
+    https://github.com/IntersectMBO/cardano-node (Apache 2.0)
+
+  - PHP (web stack)
+  - Apache HTTP Server (web stack)
+
+------------------------------------------------------------------------------
+
+ON-CHAIN ORACLE DATA SOURCE
+===========================
+
+Soracles consumes ADA/USD price data from Charli3's public on-chain oracle
+feed. No agreement with Charli3 is required to read this public on-chain
+data, but credit to Charli3 for providing this public infrastructure is
+gratefully acknowledged.
+
+Charli3 oracle: https://charli3.io/

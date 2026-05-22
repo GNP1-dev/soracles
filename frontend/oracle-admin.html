@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soracles Admin Panel</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #FFD700;
+            margin-bottom: 10px;
+        }
+        
+        .panel {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 20px;
+        }
+        
+        .panel h2 {
+            color: #FFD700;
+            margin-bottom: 20px;
+            border-bottom: 2px solid rgba(255,215,0,0.3);
+            padding-bottom: 10px;
+        }
+        
+        .predictions-list {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .prediction-item {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #17c0eb;
+        }
+        
+        .prediction-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .prediction-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .username {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #FFD700;
+        }
+        
+        .prediction-price {
+            font-size: 1.2em;
+            color: #2ed573;
+        }
+        
+        .prediction-details {
+            font-size: 0.9em;
+            color: rgba(255,255,255,0.8);
+        }
+        
+        .time-info {
+            color: #17c0eb;
+            font-weight: bold;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #2ed573 0%, #17c0eb 100%);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff4757 0%, #ff6348 100%);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc312 0%, #f79f1f 100%);
+        }
+        
+        .status-message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .status-success {
+            background: rgba(46, 213, 115, 0.2);
+            border: 2px solid #2ed573;
+            color: #2ed573;
+        }
+        
+        .status-error {
+            background: rgba(255, 71, 87, 0.2);
+            border: 2px solid #ff4757;
+            color: #ff4757;
+        }
+        
+        .status-warning {
+            background: rgba(255, 195, 18, 0.2);
+            border: 2px solid #ffc312;
+            color: #ffc312;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid #FFD700;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .oracle-info {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .oracle-price {
+            font-size: 2em;
+            color: #2ed573;
+            font-weight: bold;
+        }
+        
+        .contract-balance {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .balance-amount {
+            font-size: 2.5em;
+            color: #FFD700;
+            font-weight: bold;
+        }
+        
+        .utxo-management {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .utxo-stat {
+            background: rgba(0,0,0,0.3);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .utxo-stat-label {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        .utxo-stat-value {
+            color: #2ed573;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔮 Soracles Admin Panel</h1>
+            <p>Transaction Management & Monitoring</p>
+        </div>
+        
+        <!-- Login Section -->
+        <div id="loginSection" class="panel">
+            <h2>Admin Login</h2>
+            <div style="max-width: 400px; margin: 0 auto;">
+                <input type="password" id="adminPassword" placeholder="Enter admin password" 
+                       style="width: 100%; padding: 12px; border-radius: 8px; border: none; margin-bottom: 15px; box-sizing: border-box; color: #333;">
+                <button class="btn" onclick="loginAdmin()" style="width: 100%;">Login</button>
+                <div id="loginStatus" style="margin-top: 15px; text-align: center;"></div>
+            </div>
+        </div>
+        
+        <!-- Admin Content (hidden until logged in) -->
+        <div id="adminContent" style="display: none;">
+        
+        <!-- Contract Status -->
+        <div class="panel">
+            <h2>Contract Status</h2>
+            <div class="contract-balance">
+                <div>Contract Balance</div>
+                <div class="balance-amount" id="contractBalance">Loading...</div>
+            </div>
+            <div class="oracle-info">
+                <strong>Current Oracle Price:</strong> 
+                <span class="oracle-price" id="oraclePrice">Loading...</span>
+                <div class="prediction-details" id="oracleTimestamp">Checking...</div>
+            </div>
+        </div>
+        
+        <!-- Active Predictions -->
+        <div class="panel">
+            <h2>⏳ Active Predictions</h2>
+            <div id="predictionsDisplay" class="predictions-list">
+                <p style="text-align: center; color: rgba(255,255,255,0.5);">Loading predictions...</p>
+            </div>
+            <button id="awardPointsBtn" class="btn btn-success" onclick="awardPoints()">
+                ✨ Award Points (TX2)
+            </button>
+            <div class="spinner" id="tx2Spinner"></div>
+            <div class="status-message" id="tx2Status"></div>
+        </div>
+        
+        <!-- Leaderboard & Payouts -->
+        <div class="panel">
+            <h2>🏆 Leaderboard & Payouts</h2>
+            <div id="leaderboardDisplay" class="predictions-list">
+                <p style="text-align: center; color: rgba(255,255,255,0.5);">Loading leaderboard...</p>
+            </div>
+            <button id="processPayoutsBtn" class="btn btn-danger" onclick="processPayouts()">
+                💰 Process Payouts (TX3)
+            </button>
+            <div class="spinner" id="tx3Spinner"></div>
+            <div class="status-message" id="tx3Status"></div>
+            
+            <button id="removeUsersBtn" class="btn btn-warning" onclick="removeExhaustedUsers()" style="margin-top: 15px;">
+                🗑️ Remove Exhausted Users (TX4)
+            </button>
+            <div class="spinner" id="tx4Spinner"></div>
+            <div class="status-message" id="tx4Status"></div>
+        </div>
+        
+        <!-- Admin Wallet Management -->
+        <div class="panel">
+            <h2>💰 Admin Wallet Management</h2>
+            <div class="utxo-management">
+                <div class="utxo-stat">
+                    <div class="utxo-stat-label">UTxO Count</div>
+                    <div class="utxo-stat-value" id="adminUtxoCount">-</div>
+                </div>
+                <div class="utxo-stat">
+                    <div class="utxo-stat-label">Total Balance</div>
+                    <div class="utxo-stat-value" id="adminTotalBalance">-</div>
+                </div>
+            </div>
+            <div id="adminUtxosContent" style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                <p style="text-align: center; color: rgba(255,255,255,0.5);">Loading...</p>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px;">
+    <button class="btn" onclick="refreshAdminUtxos()">🔄 Refresh</button>
+    <button class="btn btn-warning" onclick="consolidateUtxos()">⚡ Consolidate</button>
+    <button class="btn" style="background: linear-gradient(135deg, #ff6b6b 0%, #c92a2a 100%);" onclick="cleanupSmallUtxos()">🧹 Cleanup Small</button>
+    <button class="btn" style="background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);" onclick="manualCleanup()">🧹 Force Cleanup</button>
+</div>
+            <div class="spinner" id="consolidateSpinner"></div>
+            <div class="status-message" id="consolidateStatus"></div>
+            <div class="spinner" id="cleanupSpinner"></div>
+            <div class="status-message" id="cleanupStatus"></div>
+            <div class="spinner" id="manualCleanupSpinner"></div>
+	    <div class="status-message" id="manualCleanupStatus"></div>
+        </div>
+        
+        <!-- User Lookup Panel -->
+        <div class="panel">
+            <h2>🔍 User Lookup</h2>
+            <p style="color: rgba(255,255,255,0.7); margin-bottom: 15px;">Search for a user to see their code and tag</p>
+            <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                <input type="text" id="userLookupInput" placeholder="Enter username..." 
+                       style="flex: 1; padding: 12px; border-radius: 8px; border: none; font-size: 16px;">
+                <button class="btn" onclick="lookupUser()" style="width: auto; padding: 12px 30px;">Lookup</button>
+            </div>
+            <div id="userLookupResult"></div>
+        </div>
+        
+        </div> <!-- Close adminContent -->
+    </div>
+    
+    <script>
+        // ========================================================================
+        // AUTHENTICATION
+        // ========================================================================
+        
+        async function checkAuth() {
+            try {
+                const response = await fetch('oracle-admin-auth.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'check' })
+                });
+                const data = await response.json();
+                
+                if (data.success && data.loggedIn) {
+                    document.getElementById('loginSection').style.display = 'none';
+                    document.getElementById('adminContent').style.display = 'block';
+                    return true;
+                }
+                return false;
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                return false;
+            }
+        }
+        
+        async function loginAdmin() {
+            const password = document.getElementById('adminPassword').value;
+            const statusDiv = document.getElementById('loginStatus');
+            
+            if (!password) {
+                statusDiv.innerHTML = '<span style="color: #ff4757;">Please enter password</span>';
+                return;
+            }
+            
+            try {
+                const response = await fetch('oracle-admin-auth.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'login', password: password })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('loginSection').style.display = 'none';
+                    document.getElementById('adminContent').style.display = 'block';
+                    loadPredictions();
+                    loadLeaderboard();
+                    loadContractBalance();
+                    refreshAdminUtxos();
+                } else {
+                    statusDiv.innerHTML = '<span style="color: #ff4757;">Invalid password</span>';
+                    document.getElementById('adminPassword').value = '';
+                }
+            } catch (error) {
+                statusDiv.innerHTML = '<span style="color: #ff4757;">Login failed: ' + error.message + '</span>';
+            }
+        }
+        
+        // Enter key support
+        setTimeout(() => {
+            const passwordField = document.getElementById('adminPassword');
+            if (passwordField) {
+                passwordField.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') loginAdmin();
+                });
+            }
+        }, 100);
+        
+        // ========================================================================
+        // INITIALIZATION
+        // ========================================================================
+        
+        // Load data on page load
+        window.addEventListener('DOMContentLoaded', async () => {
+            const isLoggedIn = await checkAuth();
+            if (isLoggedIn) {
+                loadPredictions();
+                loadLeaderboard();
+                loadContractBalance();
+                refreshAdminUtxos();
+            }
+        });
+        
+        // ========================================================================
+        // DATA LOADING FUNCTIONS
+        // ========================================================================
+        
+        async function loadPredictions() {
+            try {
+                const response = await fetch('oracle-get-state.php');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const display = document.getElementById('predictionsDisplay');
+                    
+                    // Update oracle price
+                    document.getElementById('oraclePrice').textContent = '$' + data.oracle_price;
+                    if (data.oracle_timestamp) {
+                        const oracleDate = new Date(data.oracle_timestamp * 1000);
+                        document.getElementById('oracleTimestamp').textContent = 
+                            'Oracle updated: ' + oracleDate.toLocaleString();
+                    }
+                    
+                    if (!data.predictions || data.predictions.length === 0) {
+                        display.innerHTML = '<p style="text-align: center; color: rgba(255,255,255,0.5);">No active predictions</p>';
+                        document.getElementById('awardPointsBtn').disabled = true;
+                        return;
+                    }
+                    
+                    // Filter for ACTIVE predictions only
+                    const activePredictions = data.predictions.filter(p => p.status === 'active');
+                    
+                    if (activePredictions.length === 0) {
+                        display.innerHTML = '<p style="text-align: center; color: rgba(255,255,255,0.5);">No active predictions</p>';
+                        document.getElementById('awardPointsBtn').disabled = true;
+                        return;
+                    }
+                    
+                   // Check if any predictions are ready (3 hours old)
+			const now = Date.now();
+			const readyPredictions = activePredictions.filter(p => {
+			    const predTime = new Date(p.timestamp).getTime();
+			    return (now - predTime) >= (3 * 60 * 60 * 1000); // 3 hours
+			});
+
+			let html = '';
+			activePredictions.forEach(pred => {
+			    const predTime = new Date(pred.timestamp).getTime();
+			    const timeSince = Math.floor((now - predTime) / 60000); // minutes
+                        const isReady = timeSince >= 180; // 3 hours = 180 minutes
+                        const statusColor = isReady ? '#2ed573' : '#ffc312';
+                        const statusText = isReady ? '✓ Ready' : `⏱ ${180 - timeSince}m left`;
+                        
+                        html += `
+                            <div class="prediction-item">
+                                <div class="prediction-header">
+                                    <span class="username">${pred.username}</span>
+                                    <span class="prediction-price">$${(pred.price / 1000000).toFixed(6)}</span>
+                                </div>
+                                <div class="prediction-details">
+                                    Submitted: ${predTime.toLocaleString()}<br>
+                                    <span style="color: ${statusColor}; font-weight: bold;">${statusText}</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    display.innerHTML = html;
+                    document.getElementById('awardPointsBtn').disabled = readyPredictions.length === 0;
+                }
+            } catch (error) {
+                console.error('Error loading predictions:', error);
+            }
+        }
+        
+        async function loadLeaderboard() {
+            try {
+                const response = await fetch('oracle-get-state.php');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const display = document.getElementById('leaderboardDisplay');
+                    
+                    if (!data.leaderboard || data.leaderboard.length === 0) {
+                        display.innerHTML = '<p style="text-align: center; color: rgba(255,255,255,0.5);">No users yet</p>';
+                        document.getElementById('processPayoutsBtn').disabled = true;
+                        return;
+                    }
+                    
+                    // v83 Tiered payout system
+                    function getPayoutTier(points) {
+                        if (points >= 1000) return { ada: 10, tier: 'Tier 1' };
+                        if (points >= 500) return { ada: 3, tier: 'Tier 2' };
+                        if (points >= 200) return { ada: 1.5, tier: 'Tier 3' };
+                        return { ada: 0, tier: null };
+                    }
+                    
+                    // Check if any users have 200+ points (minimum payout threshold)
+                    const usersWithPayouts = data.leaderboard.filter(u => u.points >= 200);
+                    
+                    let html = '';
+                    data.leaderboard
+                        .sort((a, b) => b.points - a.points)
+                        .forEach((user, index) => {
+                            const payout = getPayoutTier(user.points);
+                            const canPayout = payout.ada > 0;
+                            const borderColor = canPayout ? '#2ed573' : '#17c0eb';
+                            const badge = index < 3 ? ['🥇', '🥈', '🥉'][index] : '';
+                            
+                            html += `
+                                <div class="prediction-item" style="border-left-color: ${borderColor};">
+                                    <div class="prediction-header">
+                                        <span class="username">${badge} ${user.username}</span>
+                                        <span class="prediction-price">${user.points} pts</span>
+                                    </div>
+                                    <div class="prediction-details">
+                                        ${canPayout ? `<strong style="color: #2ed573;">✓ Eligible for ${payout.ada} ADA (${payout.tier})</strong>` : ''}
+                                        ${user.ada_earned ? `<br>Total earned: ${user.ada_earned} ADA` : ''}
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    
+                    display.innerHTML = html;
+                    document.getElementById('processPayoutsBtn').disabled = usersWithPayouts.length === 0;
+                }
+            } catch (error) {
+                console.error('Error loading leaderboard:', error);
+            }
+        }
+        
+        async function loadContractBalance() {
+            try {
+                const response = await fetch('oracle-get-state.php');
+                const data = await response.json();
+                
+                if (data.success && data.script_balance !== undefined) {
+                    document.getElementById('contractBalance').textContent = 
+                        data.script_balance + ' ADA';
+                } else {
+                    document.getElementById('contractBalance').textContent = 'Error';
+                }
+            } catch (error) {
+                console.error('Error loading contract balance:', error);
+                document.getElementById('contractBalance').textContent = 'Error';
+            }
+        }
+        
+        // ========================================================================
+        // TRANSACTION FUNCTIONS
+        // ========================================================================
+        
+        async function awardPoints() {
+            const btn = document.getElementById('awardPointsBtn');
+            const spinner = document.getElementById('tx2Spinner');
+            const status = document.getElementById('tx2Status');
+            
+            btn.disabled = true;
+            spinner.style.display = 'block';
+            status.style.display = 'none';
+            
+            try {
+                const response = await fetch('oracle-tx2-award.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+                
+                const result = await response.json();
+                
+                spinner.style.display = 'none';
+                status.style.display = 'block';
+                
+                if (result.success) {
+                    status.className = 'status-message status-success';
+                    status.innerHTML = `
+                        <strong>✅ TX2 Success!</strong><br>
+                        Points awarded to ${result.users_awarded} users.<br>
+                        TX Hash: <a href="https://cardanoscan.io/transaction/${result.tx_hash}" 
+                                   target="_blank" style="color: #2ed573;">${result.tx_hash.substring(0, 16)}...</a>
+                    `;
+                    
+                    // Reload data
+                    setTimeout(() => {
+                        loadPredictions();
+                        loadLeaderboard();
+                    }, 3000);
+                } else {
+                    status.className = 'status-message status-error';
+                    status.innerHTML = `<strong>❌ Error:</strong> ${result.error}`;
+                    btn.disabled = false;
+                }
+            } catch (error) {
+                spinner.style.display = 'none';
+                status.style.display = 'block';
+                status.className = 'status-message status-error';
+                status.innerHTML = `<strong>❌ Error:</strong> ${error.message}`;
+                btn.disabled = false;
+            }
+        }
+        
+        async function processPayouts() {
+            const btn = document.getElementById('processPayoutsBtn');
+            const spinner = document.getElementById('tx3Spinner');
+            const status = document.getElementById('tx3Status');
+            
+            btn.disabled = true;
+            spinner.style.display = 'block';
+            status.style.display = 'none';
+            
+            try {
+                const response = await fetch('oracle-tx3-payout.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+                
+                const result = await response.json();
+                
+                spinner.style.display = 'none';
+                status.style.display = 'block';
+                
+                if (result.success) {
+                    status.className = 'status-message status-success';
+                    status.innerHTML = `
+                        <strong>✅ TX3 Success!</strong><br>
+                        Payouts sent to ${result.users_paid} users.<br>
+                        Total paid: ${result.total_ada_paid} ADA<br>
+                        TX Hash: <a href="https://cardanoscan.io/transaction/${result.tx_hash}" 
+                                   target="_blank" style="color: #2ed573;">${result.tx_hash.substring(0, 16)}...</a>
+                    `;
+                    
+                    // Reload data
+                    setTimeout(() => {
+                        loadLeaderboard();
+                    }, 3000);
+                } else {
+                    status.className = 'status-message status-error';
+                    status.innerHTML = `<strong>❌ Error:</strong> ${result.error}`;
+                    btn.disabled = false;
+                }
+            } catch (error) {
+                spinner.style.display = 'none';
+                status.style.display = 'block';
+                status.className = 'status-message status-error';
+                status.innerHTML = `<strong>❌ Error:</strong> ${error.message}`;
+                btn.disabled = false;
+            }
+        }
+        
+        async function removeExhaustedUsers() {
+            const btn = document.getElementById('removeUsersBtn');
+            const spinner = document.getElementById('tx4Spinner');
+            const status = document.getElementById('tx4Status');
+            
+            btn.disabled = true;
+            spinner.style.display = 'block';
+            status.style.display = 'none';
+            
+            try {
+                const response = await fetch('oracle-tx4-remove-users.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+                
+                const result = await response.json();
+                
+                spinner.style.display = 'none';
+                status.style.display = 'block';
+                
+                if (result.success) {
+                    status.className = 'status-message status-success';
+                    
+                    let usersInfo = '';
+                    if (result.users_removed && result.users_removed.length > 0) {
+                        usersInfo = '<br>Removed: ' + result.users_removed.map(u => u.username).join(', ');
+                    }
+                    
+                    status.innerHTML = `
+                        <strong>✅ TX4 Success!</strong><br>
+                        ${result.message}${usersInfo}<br>
+                        TX Hash: <a href="https://cardanoscan.io/transaction/${result.tx_hash}" 
+                                   target="_blank" style="color: #2ed573;">${result.tx_hash.substring(0, 16)}...</a>
+                    `;
+                    
+                    // Reload leaderboard after 3 seconds
+                    setTimeout(() => {
+                        loadLeaderboard();
+                        btn.disabled = false;
+                    }, 3000);
+                } else {
+                    status.className = 'status-message status-error';
+                    status.innerHTML = `<strong>❌ Error:</strong> ${result.error}`;
+                    if (result.message) {
+                        status.innerHTML += `<br><small>${result.message}</small>`;
+                    }
+                    btn.disabled = false;
+                }
+            } catch (error) {
+                spinner.style.display = 'none';
+                status.style.display = 'block';
+                status.className = 'status-message status-error';
+                status.innerHTML = `<strong>❌ Error:</strong> ${error.message}`;
+                btn.disabled = false;
+            }
+        }
+        
+        // ========================================================================
+        // UTXO MANAGEMENT FUNCTIONS
+        // ========================================================================
+        
+        async function refreshAdminUtxos() {
+            const content = document.getElementById('adminUtxosContent');
+            const countSpan = document.getElementById('adminUtxoCount');
+            const balanceSpan = document.getElementById('adminTotalBalance');
+            
+            content.innerHTML = '<p style="text-align: center; color: #FFD700;">Loading...</p>';
+            
+            try {
+                const response = await fetch('oracle-query-admin-utxos.php');
+                const data = await response.json();
+                
+                if (data.success && data.utxos) {
+                    const utxos = Object.entries(data.utxos);
+                    let totalBalance = 0;
+                    
+                    if (utxos.length === 0) {
+                        content.innerHTML = '<p style="text-align: center; color: #ff4757;">No UTxOs found!</p>';
+                        countSpan.textContent = '0';
+                        balanceSpan.textContent = '0 ADA';
+                        return;
+                    }
+                    
+                    let html = '<div style="display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center;">';
+                    utxos.forEach(([utxoKey, utxo], index) => {
+                        const lovelace = utxo.value.lovelace;
+                        const ada = (lovelace / 1000000).toFixed(2);
+                        totalBalance += lovelace;
+                        
+                        const color = lovelace >= 5000000 ? '#2ed573' : 'rgba(255,255,255,0.5)';
+                        const badge = lovelace >= 5000000 ? '✓' : '';
+                        
+                        html += `
+                            <div style="color: rgba(255,255,255,0.7);">UTxO ${index + 1}:</div>
+                            <div style="color: ${color}; font-weight: bold;">${badge} ${ada} ADA</div>
+                        `;
+                    });
+                    html += '</div>';
+                    
+                    content.innerHTML = html;
+                    countSpan.textContent = utxos.length;
+                    balanceSpan.textContent = (totalBalance / 1000000).toFixed(2) + ' ADA';
+                    
+                    // Warning if less than 2 suitable UTxOs
+                    const suitableUtxos = utxos.filter(([_, utxo]) => utxo.value.lovelace >= 5000000);
+                    if (suitableUtxos.length < 2) {
+                        content.innerHTML = `
+                            <div style="background: rgba(255,77,87,0.2); border: 1px solid #ff4d57; padding: 8px; border-radius: 5px; margin-bottom: 8px; font-size: 12px;">
+                                <strong style="color: #ff4d57;">⚠️ Warning:</strong> Only ${suitableUtxos.length} UTxO with 5+ ADA. Consider consolidating!
+                            </div>
+                        ` + html;
+                    }
+                } else {
+                    content.innerHTML = `<p style="text-align: center; color: #ff4757;">Error: ${data.error || 'Failed to load'}</p>`;
+                }
+            } catch (error) {
+                content.innerHTML = `<p style="text-align: center; color: #ff4757;">Error: ${error.message}</p>`;
+            }
+        }
+        
+        async function consolidateUtxos() {
+            const spinner = document.getElementById('consolidateSpinner');
+            const status = document.getElementById('consolidateStatus');
+            
+            // Confirm action
+            if (!confirm('This will consolidate all admin wallet UTxOs into 2 equal-value UTxOs. Continue?')) {
+                return;
+            }
+            
+            spinner.style.display = 'block';
+            status.style.display = 'none';
+            
+            try {
+                const response = await fetch('oracle-consolidate-utxos.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+                
+                const result = await response.json();
+                
+                spinner.style.display = 'none';
+                status.style.display = 'block';
+                
+                if (result.success) {
+                    status.className = 'status-message status-success';
+                    status.innerHTML = `
+                        <strong>✅ Consolidation Success!</strong><br>
+                        Consolidated ${result.consolidated_from} into ${result.consolidated_to}<br>
+                        Each UTxO: ${result.output_value_ada} ADA<br>
+                        TX Hash: <a href="${result.cardanoscan_url}" 
+                                   target="_blank" style="color: #2ed573;">${result.tx_hash.substring(0, 16)}...</a>
+                    `;
+                    
+                    // Reload UTxOs after 3 seconds
+                    setTimeout(() => {
+                        refreshAdminUtxos();
+                        status.style.display = 'none';
+                    }, 5000);
+                } else {
+                    status.className = 'status-message status-warning';
+                    status.innerHTML = `<strong>ℹ️ ${result.error}</strong>`;
+                }
+            } catch (error) {
+                spinner.style.display = 'none';
+                status.style.display = 'block';
+                status.className = 'status-message status-error';
+                status.innerHTML = `<strong>❌ Error:</strong> ${error.message}`;
+            }
+        }
+        
+        async function cleanupSmallUtxos() {
+            const spinner = document.getElementById('cleanupSpinner');
+            const status = document.getElementById('cleanupStatus');
+            
+            // Confirm action
+            if (!confirm('This will absorb all small UTxOs (< 5 ADA) into larger UTxOs. Continue?')) {
+                return;
+            }
+            
+            spinner.style.display = 'block';
+            status.style.display = 'none';
+            
+            try {
+                const response = await fetch('oracle-cleanup-small-utxos.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+                
+                const result = await response.json();
+                
+                spinner.style.display = 'none';
+                status.style.display = 'block';
+                
+                if (result.success) {
+                    status.className = 'status-message status-success';
+                    status.innerHTML = `
+                        <strong>✅ Cleanup Success!</strong><br>
+                        Absorbed ${result.small_utxos_absorbed} small UTxO(s) totaling ${result.total_small_ada} ADA<br>
+                        ${result.message}<br>
+                        TX Hash: <a href="${result.cardanoscan_url}" 
+                                   target="_blank" style="color: #2ed573;">${result.tx_hash.substring(0, 16)}...</a>
+                    `;
+                    
+                    // Reload UTxOs after 5 seconds
+                    setTimeout(() => {
+                        refreshAdminUtxos();
+                        status.style.display = 'none';
+                    }, 5000);
+                } else {
+                    status.className = 'status-message status-warning';
+                    status.innerHTML = `<strong>ℹ️ ${result.error}</strong>`;
+                }
+            } catch (error) {
+                spinner.style.display = 'none';
+                status.style.display = 'block';
+                status.className = 'status-message status-error';
+                status.innerHTML = `<strong>❌ Error:</strong> ${error.message}`;
+            }
+        }
+        
+        async function manualCleanup() {
+    const spinner = document.getElementById('manualCleanupSpinner');
+    const status = document.getElementById('manualCleanupStatus');
+    
+    // Confirm action
+    if (!confirm('This will remove users marked for removal (>5 min ago) from the datum. Continue?')) {
+        return;
+    }
+    
+    spinner.style.display = 'block';
+    status.style.display = 'none';
+    
+    try {
+        const response = await fetch('oracle-manual-cleanup.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({})
+        });
+        
+        const result = await response.json();
+        
+        spinner.style.display = 'none';
+        status.style.display = 'block';
+        
+        if (result.success) {
+            status.className = 'status-message status-success';
+            status.innerHTML = `
+                <strong>✅ Cleanup Success!</strong><br>
+                Removed ${result.removed_count} user(s): ${result.users_removed.join(', ')}<br>
+                TX Hash: <a href="${result.cardanoscan_url}" 
+                           target="_blank" style="color: #2ed573;">${result.tx_hash.substring(0, 16)}...</a>
+            `;
+            
+            // Reload data after 5 seconds
+            setTimeout(() => {
+                loadLeaderboard();
+                status.style.display = 'none';
+            }, 5000);
+        } else {
+            status.className = 'status-message status-warning';
+            status.innerHTML = `<strong>ℹ️ ${result.error}</strong><br>${result.message || ''}`;
+        }
+    } catch (error) {
+        spinner.style.display = 'none';
+        status.style.display = 'block';
+        status.className = 'status-message status-error';
+        status.innerHTML = `<strong>❌ Error:</strong> ${error.message}`;
+    }
+}
+        
+        
+        // User Lookup Function
+        async function lookupUser() {
+            const username = document.getElementById('userLookupInput').value.trim();
+            const resultDiv = document.getElementById('userLookupResult');
+            
+            if (!username) {
+                resultDiv.innerHTML = '<p style="color: #ff4757; text-align: center;">Please enter a username</p>';
+                return;
+            }
+            
+            resultDiv.innerHTML = '<p style="text-align: center; color: rgba(255,255,255,0.7);">Loading...</p>';
+            
+            try {
+                const response = await fetch('oracle-lookup-user.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: username })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const registeredDate = data.registered_at ? new Date(data.registered_at * 1000).toLocaleString() : 'Unknown';
+                    resultDiv.innerHTML = `
+                        <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px; border-left: 4px solid #2ed573;">
+                            <h3 style="color: #FFD700; margin-top: 0; margin-bottom: 15px;">${data.username}</h3>
+                            <div style="line-height: 2;">
+                                <p><strong>Code:</strong> <span style="color: #ffa502; font-size: 1.2em;">${data.code}</span></p>
+                                ${data.tag ? `<p><strong>Tag:</strong> <span style="color: #17c0eb;">🏷️ ${data.tag}</span></p>` : ''}
+                                <p><strong>Address:</strong> <small style="color: rgba(255,255,255,0.7);">${data.address}</small></p>
+                                <p><strong>Points:</strong> <span style="color: #2ed573;">${data.points}</span></p>
+                                <p><strong>ADA Earned:</strong> <span style="color: #FFD700;">${data.ada_earned}</span></p>
+                                <p><strong>Registered:</strong> <small>${registeredDate}</small></p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<p style="color: #ff4757; text-align: center;">❌ ${data.error}</p>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<p style="color: #ff4757; text-align: center;">Error: ${error.message}</p>`;
+            }
+        }
+        
+        // Auto-refresh data every 5 minutes
+        setInterval(() => {
+            loadPredictions();
+            loadLeaderboard();
+            refreshAdminUtxos();
+        }, 300000); // 5 minutes
+    </script>
+</body>
+</html>

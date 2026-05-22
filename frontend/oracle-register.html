@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Soracles - Register</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary-gold: #FFD700;
+            --secondary-gold: #FFA500;
+            --success-green: #2ed573;
+            --danger-red: #ff4757;
+            --info-blue: #17c0eb;
+            --bg-dark: #0a0e1a;
+            --bg-card: #141824;
+            --bg-card-hover: #1a1f2e;
+            --border-color: #2a3244;
+            --text-primary: #ffffff;
+            --text-secondary: #a8b3d0;
+            --text-muted: #6b7794;
+        }
+        
+        body {
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+            font-size: 13px;
+            line-height: 1.4;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -20%;
+            left: -20%;
+            width: 140%;
+            height: 140%;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(255, 215, 0, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 60%, rgba(46, 213, 115, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 50% 90%, rgba(23, 192, 235, 0.15) 0%, transparent 50%);
+            animation: floatBackground 30s ease-in-out infinite;
+            pointer-events: none;
+            z-index: -1;
+            filter: blur(60px);
+        }
+
+        @keyframes floatBackground {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); opacity: 0.8; }
+            25% { transform: translate(-30px, -40px) rotate(2deg); opacity: 0.9; }
+            50% { transform: translate(30px, -20px) rotate(-2deg); opacity: 1; }
+            75% { transform: translate(-20px, 30px) rotate(1deg); opacity: 0.9; }
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 215, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(46, 213, 115, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 60s linear infinite;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+        
+        .container:hover {
+            border-color: var(--primary-gold);
+            box-shadow: 0 12px 40px rgba(255, 215, 0, 0.15);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: var(--primary-gold);
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        .header p {
+            color: var(--info-blue);
+            font-size: 1.1em;
+        }
+        
+       .capacity-info {
+	    background: linear-gradient(135deg, rgba(23, 192, 235, 0.15) 0%, rgba(46, 213, 115, 0.15) 100%);
+	    border: 2px solid var(--info-blue);
+	    border-radius: 12px;
+	    padding: 20px;
+	    margin-bottom: 25px;
+	    text-align: center;
+	    font-size: 1.3em;
+	    font-weight: 700;
+	    box-shadow: 0 4px 15px rgba(23, 192, 235, 0.2);
+	    animation: pulse 3s ease-in-out infinite;
+	    position: relative;
+	}
+
+	@keyframes pulse {
+	    0%, 100% { 
+		box-shadow: 0 4px 15px rgba(23, 192, 235, 0.2);
+		transform: scale(1);
+	    }
+	    50% { 
+		box-shadow: 0 6px 25px rgba(23, 192, 235, 0.4);
+		transform: scale(1.02);
+	    }
+	}
+        
+        .capacity-info.full {
+            background: rgba(255, 71, 87, 0.1);
+            border-color: var(--danger-red);
+        }
+        
+        .refresh-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(23, 192, 235, 0.2);
+            border: 1px solid var(--info-blue);
+            border-radius: 6px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 0.8em;
+            color: var(--info-blue);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .refresh-btn:hover {
+            background: rgba(23, 192, 235, 0.3);
+            transform: scale(1.05);
+        }
+        
+        .refresh-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .refresh-btn.spinning {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+        
+        .refresh-btn .icon {
+            display: inline-block;
+            transition: transform 0.5s;
+        }
+        
+        .refresh-btn.spinning .icon {
+            animation: spin 0.5s linear;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .step {
+            display: none;
+        }
+        
+        .step.active {
+            display: block;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 1.1em;
+            color: var(--text-secondary);
+        }
+        
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            color: var(--text-primary);
+            box-sizing: border-box;
+            background: var(--bg-dark);
+            transition: all 0.3s;
+        }
+        
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: var(--primary-gold);
+            background: var(--bg-card-hover);
+        }
+        
+        .input-group input:disabled, .input-group select:disabled {
+            background: rgba(20, 24, 36, 0.5);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--success-green), var(--info-blue));
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 213, 115, 0.4);
+        }
+        
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid var(--border-color);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.15);
+            border-color: var(--info-blue);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            border: 1px solid;
+        }
+        
+        .status.success {
+            background: rgba(46, 213, 115, 0.2);
+            border-color: var(--success-green);
+            color: var(--success-green);
+        }
+        
+        .status.error {
+            background: rgba(255, 71, 87, 0.2);
+            border-color: var(--danger-red);
+            color: var(--danger-red);
+        }
+        
+        .status.info {
+            background: rgba(23, 192, 235, 0.2);
+            border-color: var(--info-blue);
+            color: var(--info-blue);
+        }
+        
+        .username-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .username-option {
+            padding: 12px;
+            background: var(--bg-dark);
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .username-option:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--info-blue);
+            transform: translateY(-2px);
+        }
+        
+        .username-option.taken {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background: rgba(255,0,0,0.1);
+        }
+        
+        .username-option.selected {
+            background: rgba(46, 213, 115, 0.2);
+            border-color: var(--success-green);
+        }
+        
+        .step-indicator {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--primary-gold);
+        }
+        
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading-spinner.active {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid var(--primary-gold);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            color: var(--info-blue);
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            body { padding: 15px; }
+            .container { padding: 30px 20px; }
+            .header h1 { font-size: 1.6em; }
+            .header p { font-size: 1em; }
+            .input-group input, .input-group select { font-size: 16px; padding: 12px; }
+            .btn { font-size: 16px; padding: 12px; }
+            .username-grid { grid-template-columns: 1fr; max-height: 250px; }
+        }
+        
+        @media (max-width: 480px) {
+            body { font-size: 12px; }
+            .container { padding: 25px 15px; }
+            .header h1 { font-size: 1.4em; }
+            .input-group label { font-size: 1em; }
+        }
+
+        /* Disclaimer scroll box + checkbox styling */
+        .disclaimer-scrollbox {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid #FFD700;
+            border-radius: 8px;
+            padding: 16px 18px;
+            max-height: 240px;
+            overflow-y: auto;
+            margin: 16px 0;
+            font-size: 0.88em;
+            line-height: 1.5;
+            color: #d0d0d0;
+        }
+        .disclaimer-scrollbox h4 {
+            color: #FFD700;
+            margin: 12px 0 6px 0;
+            font-size: 1em;
+        }
+        .disclaimer-scrollbox h4:first-child {
+            margin-top: 0;
+        }
+        .disclaimer-scrollbox ul {
+            margin: 6px 0 10px 18px;
+            padding: 0;
+        }
+        .disclaimer-scrollbox li {
+            margin-bottom: 4px;
+        }
+        .disclaimer-scrollbox .danger-line {
+            background: rgba(255,71,87,0.15);
+            border-left: 3px solid #ff4757;
+            padding: 8px 12px;
+            margin: 8px 0;
+            border-radius: 4px;
+        }
+        .disclaimer-checkbox-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin: 18px 0;
+            padding: 14px;
+            background: rgba(255,215,0,0.06);
+            border: 1px solid rgba(255,215,0,0.4);
+            border-radius: 8px;
+        }
+        .disclaimer-checkbox-row input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            margin-top: 2px;
+            cursor: pointer;
+            accent-color: #FFD700;
+            flex-shrink: 0;
+        }
+        .disclaimer-checkbox-row label {
+            cursor: pointer;
+            color: #fff;
+            font-size: 0.95em;
+            line-height: 1.45;
+            margin: 0;
+        }
+        .disclaimer-checkbox-row label strong {
+            color: #FFD700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔮 Soracles Oracle Game</h1>
+            <p>Predict ADA/USD Price & Earn Rewards</p>
+        </div>
+        
+        <!-- Capacity Display -->
+        <div class="capacity-info" id="capacityInfo">
+            <button class="refresh-btn" onclick="refreshCapacity()" id="refreshBtn">
+                <span class="icon">🔄</span>
+                <span>Refresh</span>
+            </button>
+            <div class="loading-spinner active" style="display: inline-block; padding: 0;">
+                <div class="spinner" style="width: 20px; height: 20px; border-width: 3px;"></div>
+            </div>
+            <span style="color: var(--info-blue);">Loading game status...</span>
+        </div>
+        
+        <!-- Step 1: Enter Code -->
+        <div class="step active" id="step1">
+            <div class="step-indicator"><h2 style="margin: 0; font-size: 1.8em;">Step 1 of 3: Enter Access Code</h2></div>
+            
+            <div class="input-group">
+                <label>Access Code:</label>
+                <input type="text" id="accessCode" placeholder="Enter your access code" maxlength="20">
+            </div>
+            
+            <div id="codeStatus"></div>
+            
+            <div class="loading-spinner" id="loadingSpinner">
+                <div class="spinner"></div>
+                <div class="loading-text">Registration in progress - please wait...</div>
+            </div>
+            
+            <button class="btn btn-primary" onclick="validateCode()">Validate Code</button>
+            <button class="btn" style="background: linear-gradient(135deg, #FFA500, #FF8C00); color: white; border: 2px solid #FF8C00; margin-top: 10px;" onclick="enterAsGuest()">
+    👁️ No Code ? - Just Observe
+</button>
+        </div>
+        
+        <!-- Step 2: Choose Username -->
+        <div class="step" id="step2">
+            <div class="step-indicator"><h2 style="margin: 0; font-size: 1.8em;">Step 2 of 3: Choose Your Username</h2></div>
+            
+            <div class="input-group">
+                <label>Select Category:</label>
+                <select id="categorySelect" onchange="loadUsernames()">
+                    <option value="">-- Select a category --</option>
+                    <option value="animals">Animals</option>
+                    <option value="authors">Authors</option>
+                    <option value="birds">Birds</option>
+                    <option value="cities">Cities</option>
+                    <option value="composers">Composers</option>
+                    <option value="countries">Countries</option>
+                    <option value="elements">Elements</option>
+                    <option value="famous">Famous Persons</option>
+                    <option value="gemstones">Gemstones</option>
+                    <option value="mountains">Mountains</option>
+                    <option value="mythology">Mythology</option>
+                    <option value="rivers">Rivers</option>
+                    <option value="space">Space Objects</option>
+                    <option value="starsigns">Star Signs</option>
+                    <option value="trees">Trees</option>
+                </select>
+            </div>
+            
+            <div id="usernameGrid" style="display:none;">
+                <label style="display:block; margin-bottom:10px; font-weight:bold;">Choose Username:</label>
+                <div class="username-grid" id="usernameList"></div>
+            </div>
+            
+            <div id="usernameStatus"></div>
+            
+            <button class="btn btn-secondary" onclick="goToStep(1)" style="margin-top: 20px;">Back</button>
+            <button class="btn btn-primary" id="nextToStep3" onclick="goToStep(3)" disabled>Continue to Address</button>
+        </div>
+        
+        <!-- Step 3: Enter ADA Address -->
+        <div class="step" id="step3">
+            <div class="step-indicator"><h2 style="margin: 0; font-size: 1.8em;">Step 3 of 3: Enter ADA Address</h2></div>
+            
+            <div class="input-group">
+                <label>Your Cardano Address:</label>
+                <input type="text" id="adaAddress" placeholder="addr1..." maxlength="150" oninput="updateRegisterButtonState()">
+                <small style="display:block; margin-top:5px; color:#17c0eb;">This is where you'll receive your ADA rewards</small>
+            </div>
+            
+            <div class="input-group" style="margin-top: 18px;">
+                <label style="display:block; margin-bottom:6px;">Terms &amp; Disclaimer</label>
+                <small style="display:block; margin-bottom:8px; color:#aaa;">Please read these terms in full before registering. Scroll to read all sections.</small>
+                <div class="disclaimer-scrollbox" id="disclaimerBox">
+                <p style="color: var(--text-secondary); font-size: 0.85em; margin-bottom: 16px;">
+                    <em>Version 1.0 - Last updated May 2026</em>
+                </p>
+
+                <div class="danger-box" style="margin-bottom: 16px;">
+                    <strong>TESTING PHASE.</strong> Soracles is experimental software. The smart contract has been tested but may still contain bugs. By participating you accept that we cannot be held liable for contract failures or payout issues, to the extent permitted by law.
+                </div>
+
+                <h4>1. Eligibility</h4>
+                <ul>
+                    <li>You must be 18 or over to participate</li>
+                    <li>Not available where participation would be unlawful in your jurisdiction</li>
+                    <li>One active registration per person</li>
+                </ul>
+
+                <h4>2. Free Entry. No Payment Required.</h4>
+                <ul>
+                    <li>Participation is completely free of charge</li>
+                    <li>No payment, deposit, or consideration of any kind is required to enter</li>
+                    <li>Access codes are issued free, solely to manage capacity and deter automated abuse</li>
+                    <li>Donations to the admin wallet are voluntary and do NOT affect outcomes</li>
+                    <li>Delegation to GNP1 stake pool does NOT affect outcomes</li>
+                </ul>
+
+                <h4>3. Nature of the Activity</h4>
+                <div class="info-box">
+                    Soracles is a free educational demonstration of Cardano smart contracts and Charli3 oracle integration. Successful predictions reflect participant judgement applied to market knowledge, oracle timing, and pricing dynamics - skills developed through engagement with the technology. ADA rewards are incentives for engaging with the educational content, not a commercial product.
+                </div>
+
+                <h4>4. No Warranties</h4>
+                <ul>
+                    <li>The smart contract is experimental and may contain errors</li>
+                    <li>Payouts depend on contract balance; once reserves are exhausted, no further payouts are possible</li>
+                    <li>We make no warranty that the contract will operate without error</li>
+                    <li>To the extent permitted by law, we accept no liability for losses arising from contract bugs, blockchain congestion, oracle outages, or wallet errors</li>
+                </ul>
+
+                <h4>5. Oracle Pricing</h4>
+                <div class="warning-box">
+                    Scoring uses the <a href="https://charli3.io/" target="_blank" style="color:#17c0eb;">Charli3</a> oracle price closest in time to when points are awarded. This price may be up to 6 hours stale relative to live market values. The oracle price used at scoring time is final.
+                </div>
+
+                <h4>6. Privacy &amp; Blockchain Data</h4>
+                <ul>
+                    <li>Your wallet address and predictions are recorded on the public Cardano blockchain</li>
+                    <li>This data is permanent, public, and cannot be deleted - a property of blockchain technology, not within our control</li>
+                    <li>Usernames come from a generic list and do not identify you personally</li>
+                    <li>Use a secondary wallet if privacy is a concern</li>
+                </ul>
+
+                <h4>7. Tax</h4>
+                <ul>
+                    <li>You are responsible for declaring any ADA received in line with your local tax rules</li>
+                    <li>We do not provide tax advice</li>
+                </ul>
+
+                <h4>8. Not Financial Advice</h4>
+                <ul>
+                    <li>Soracles is for educational purposes only</li>
+                    <li>Nothing in this game is investment, financial, or trading advice</li>
+                    <li>ADA price predictions here are not forecasts and should not influence your investment decisions</li>
+                </ul>
+
+                <h4>9. Capacity &amp; Removal</h4>
+                <ul>
+                    <li>Maximum 16 active participants at any time (smart contract datum size limit)</li>
+                    <li>Slots free up as users finish their predictions or become inactive</li>
+                    <li>Inactive users (no prediction within 24h) are automatically removed</li>
+                </ul>
+
+                <h4>10. Changes</h4>
+                <p>These terms may be updated. The current version is shown on the registration page and inside the game.</p>
+                </div>
+                <div class="disclaimer-checkbox-row">
+                    <input type="checkbox" id="disclaimerCheckbox" onchange="updateRegisterButtonState()">
+                    <label for="disclaimerCheckbox">
+                        <strong>I confirm I am 18 or over, have read the terms above, and accept them.</strong>
+                    </label>
+                </div>
+            </div>
+
+            <div id="registrationStatus"></div>
+            
+            <div class="loading-spinner" id="registrationSpinner">
+                <div class="spinner"></div>
+                <div class="loading-text">Completing Registration...</div>
+            </div>
+            
+            <button class="btn btn-secondary" onclick="goToStep(2)">Back</button>
+            <button class="btn btn-primary" onclick="completeRegistration()" id="completeRegBtn" disabled>Complete Registration</button>
+        </div>
+    </div>
+    
+    <script>
+        const usernameData = {
+            animals: ['Lion', 'Tiger', 'Dolphin', 'Elephant', 'Wolf', 'Bear', 'Panther', 'Otter', 'Fox', 'Lynx', 'Puma', 'Jaguar', 'Cheetah', 'Leopard', 'Rhino', 'Bison', 'Moose', 'Gazelle', 'Antelope', 'Caribou', 'Stallion', 'Mustang', 'Cobra', 'Python', 'Viper', 'Mongoose', 'Badger', 'Beaver', 'Hedgehog', 'Squirrel', 'Raccoon', 'Skunk', 'Walrus', 'Seal', 'Manatee', 'Narwhal', 'Orca', 'Hippo', 'Giraffe', 'Zebra', 'Kangaroo', 'Wallaby', 'Koala', 'Wombat', 'Platypus', 'Armadillo', 'Sloth', 'Tapir', 'Ocelot', 'Ibex'],
+            authors: ['Shakespeare', 'Dickens', 'Tolstoy', 'Dostoevsky', 'Pushkin', 'Goethe', 'Schiller', 'Voltaire', 'Hugo', 'Dumas', 'Balzac', 'Flaubert', 'Proust', 'Camus', 'Hemingway', 'Fitzgerald', 'Steinbeck', 'Faulkner', 'Twain', 'Whitman', 'Frost', 'Wilde', 'Joyce', 'Yeats', 'Beckett', 'Orwell', 'Huxley', 'Conrad', 'Kafka', 'Mann', 'Cervantes', 'Borges', 'Ibsen', 'Chekhov', 'Austen', 'Bronte', 'Woolf', 'Wharton', 'Christie', 'Plath'],
+            birds: ['Eagle', 'Hawk', 'Falcon', 'Robin', 'Sparrow', 'Cardinal', 'Bluejay', 'Wren', 'Finch', 'Lark', 'Swallow', 'Swift', 'Thrush', 'Nightingale', 'Mockingbird', 'Starling', 'Magpie', 'Raven', 'Crow', 'Owl', 'Kestrel', 'Osprey', 'Heron', 'Crane', 'Stork', 'Pelican', 'Albatross', 'Penguin', 'Puffin', 'Toucan'],
+            cities: ['Tokyo', 'Paris', 'London', 'Rome', 'Berlin', 'Madrid', 'Vienna', 'Prague', 'Amsterdam', 'Brussels', 'Dublin', 'Stockholm', 'Oslo', 'Helsinki', 'Copenhagen', 'Zurich', 'Geneva', 'Milan', 'Venice', 'Florence', 'Barcelona', 'Lisbon', 'Athens', 'Istanbul', 'Cairo', 'Sydney', 'Melbourne', 'Toronto', 'Montreal', 'Vancouver', 'Singapore', 'Bangkok', 'Mumbai', 'Delhi', 'Seoul', 'Beijing', 'Shanghai', 'Kyoto', 'Osaka', 'Marrakech', 'Casablanca', 'Lima', 'Cusco', 'Quito', 'Santiago', 'Reykjavik', 'Nairobi', 'Wellington', 'Edinburgh', 'Glasgow'],
+            composers: ['Bach', 'Mozart', 'Beethoven', 'Chopin', 'Brahms', 'Liszt', 'Schubert', 'Schumann', 'Mendelssohn', 'Tchaikovsky', 'Rachmaninoff', 'Stravinsky', 'Debussy', 'Ravel', 'Mahler', 'Bruckner', 'Wagner', 'Verdi', 'Puccini', 'Rossini', 'Vivaldi', 'Handel', 'Haydn', 'Strauss', 'Dvorak', 'Smetana', 'Sibelius', 'Grieg', 'Elgar', 'Holst', 'Britten', 'Faure', 'Bizet', 'Berlioz', 'Gounod', 'Massenet', 'Satie', 'Poulenc', 'Janacek', 'Prokofiev'],
+            countries: ['Japan', 'France', 'Spain', 'Italy', 'Germany', 'Sweden', 'Norway', 'Finland', 'Denmark', 'Iceland', 'Ireland', 'Portugal', 'Austria', 'Switzerland', 'Netherlands', 'Belgium', 'Greece', 'Croatia', 'Poland', 'Hungary', 'Estonia', 'Latvia', 'Lithuania', 'Slovenia', 'Slovakia', 'Bulgaria', 'Romania', 'Serbia', 'Albania', 'Cyprus', 'Malta', 'Luxembourg', 'Monaco', 'Andorra', 'Liechtenstein', 'Canada', 'Mexico', 'Brazil', 'Argentina', 'Chile', 'Peru', 'Uruguay', 'Australia', 'Mongolia', 'Nepal', 'Bhutan', 'Vietnam', 'Thailand', 'Indonesia', 'Philippines'],
+            elements: ['Hydrogen', 'Helium', 'Lithium', 'Beryllium', 'Boron', 'Carbon', 'Nitrogen', 'Oxygen', 'Fluorine', 'Neon', 'Sodium', 'Magnesium', 'Aluminium', 'Silicon', 'Phosphorus', 'Sulfur', 'Chlorine', 'Argon', 'Potassium', 'Calcium', 'Titanium', 'Chromium', 'Iron', 'Nickel', 'Copper', 'Zinc', 'Silver', 'Tin', 'Iodine', 'Xenon', 'Platinum', 'Gold', 'Tungsten', 'Krypton', 'Cobalt', 'Manganese', 'Selenium', 'Strontium', 'Niobium', 'Rhodium'],
+            famous: ['Newton', 'Einstein', 'Curie', 'Tesla', 'Darwin', 'Galileo', 'Aristotle', 'Plato', 'Socrates', 'Archimedes', 'Pythagoras', 'Euclid', 'Kepler', 'Copernicus', 'Faraday', 'Mendel', 'Pasteur', 'Franklin', 'Edison', 'Turing', 'Hawking', 'Bohr', 'Heisenberg', 'Schrodinger', 'Maxwell', 'Boltzmann', 'Planck', 'Rutherford', 'Fermi', 'Dirac', 'Pauli', 'Feynman', 'Watson', 'Crick', 'Lovelace', 'Babbage', 'Hopper', 'Neumann', 'Shannon', 'Gauss', 'Riemann', 'Fibonacci', 'Descartes', 'Leibniz', 'Boole', 'Cantor', 'Hilbert', 'Poincare', 'Euler', 'Bernoulli'],
+            gemstones: ['Diamond', 'Ruby', 'Sapphire', 'Emerald', 'Opal', 'Pearl', 'Amber', 'Jade', 'Topaz', 'Garnet', 'Amethyst', 'Aquamarine', 'Tourmaline', 'Tanzanite', 'Peridot', 'Spinel', 'Zircon', 'Citrine', 'Moonstone', 'Sunstone', 'Onyx', 'Agate', 'Carnelian', 'Jasper', 'Malachite', 'Lapis', 'Turquoise', 'Hematite', 'Obsidian', 'Quartz', 'Beryl', 'Alexandrite', 'Morganite', 'Kunzite', 'Iolite', 'Andalusite', 'Apatite', 'Charoite', 'Fluorite', 'Sphene'],
+            mountains: ['Everest', 'Kilimanjaro', 'Denali', 'Aconcagua', 'Elbrus', 'Vinson', 'Matterhorn', 'Eiger', 'Jungfrau', 'Olympus', 'Fuji', 'Snowdon', 'Etna', 'Vesuvius', 'Kazbek', 'Ararat', 'Roraima', 'Cotopaxi', 'Chimborazo', 'Annapurna', 'Makalu', 'Manaslu', 'Kanchenjunga', 'Lhotse', 'Dhaulagiri', 'Whitney', 'Rainier', 'Logan', 'Hood', 'Shasta'],
+            mythology: ['Zeus', 'Apollo', 'Hermes', 'Athena', 'Hera', 'Artemis', 'Demeter', 'Hephaestus', 'Dionysus', 'Helios', 'Eos', 'Selene', 'Nike', 'Hestia', 'Pan', 'Triton', 'Prometheus', 'Hyperion', 'Theseus', 'Hercules', 'Achilles', 'Odysseus', 'Aeneas', 'Jason', 'Perseus', 'Bellerophon', 'Patroclus', 'Orpheus', 'Daedalus', 'Vulcan', 'Janus', 'Bacchus', 'Cupid', 'Diana', 'Minerva', 'Juno', 'Pomona', 'Flora', 'Quirinus', 'Thor', 'Odin', 'Freya', 'Loki', 'Baldur', 'Tyr', 'Heimdall', 'Bragi', 'Idun', 'Mimir', 'Hodur'],
+            rivers: ['Nile', 'Amazon', 'Yangtze', 'Mississippi', 'Yenisei', 'Yellow', 'Parana', 'Congo', 'Mekong', 'Niger', 'Volga', 'Indus', 'Ganges', 'Brahmaputra', 'Murray', 'Danube', 'Rhine', 'Rhone', 'Thames', 'Seine', 'Loire', 'Tagus', 'Ebro', 'Tiber', 'Tigris', 'Euphrates', 'Jordan', 'Limpopo', 'Zambezi', 'Orinoco'],
+            space: ['Jupiter', 'Saturn', 'Mars', 'Venus', 'Neptune', 'Uranus', 'Mercury', 'Pluto', 'Sirius', 'Vega', 'Polaris', 'Betelgeuse', 'Rigel', 'Altair', 'Deneb', 'Antares', 'Arcturus', 'Spica', 'Procyon', 'Capella', 'Aldebaran', 'Castor', 'Pollux', 'Regulus', 'Bellatrix', 'Fomalhaut', 'Achernar', 'Mira', 'Algol', 'Mintaka', 'Alnitak', 'Alnilam', 'Saiph', 'Atlas', 'Pleione', 'Maia', 'Electra', 'Asterope', 'Merope', 'Taygeta', 'Alcyone', 'Ceres', 'Vesta', 'Pallas', 'Hygiea', 'Eros', 'Iris', 'Europa', 'Titan', 'Callisto'],
+            starsigns: ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces', 'Ophiuchus', 'Cetus', 'Orion', 'Perseus', 'Andromeda', 'Cassiopeia', 'Cygnus', 'Lyra', 'Hercules', 'Hydra', 'Pegasus', 'Phoenix', 'Draco', 'Ursa', 'Centaurus', 'Aquila', 'Bootes', 'Corvus', 'Crater', 'Delphinus', 'Eridanus', 'Lupus', 'Lepus', 'Mensa', 'Norma', 'Pavo', 'Pictor', 'Pyxis', 'Sagitta', 'Scutum', 'Sextans', 'Triangulum', 'Tucana', 'Vela', 'Volans', 'Vulpecula', 'Carina', 'Puppis'],
+            trees: ['Oak', 'Maple', 'Birch', 'Cedar', 'Pine', 'Spruce', 'Willow', 'Elm', 'Beech', 'Ash', 'Yew', 'Holly', 'Cypress', 'Redwood', 'Sequoia', 'Sycamore', 'Aspen', 'Poplar', 'Hawthorn', 'Hazel', 'Chestnut', 'Walnut', 'Hickory', 'Mahogany', 'Teak', 'Ebony', 'Rosewood', 'Sandalwood', 'Magnolia', 'Dogwood', 'Linden', 'Larch', 'Juniper', 'Acacia', 'Eucalyptus', 'Olive', 'Banyan', 'Baobab', 'Fir', 'Tamarind']
+        };
+        
+        let validatedCode = null;
+        let selectedUsername = null;
+        let takenUsernames = [];
+        
+        // Load capacity on page load
+        window.onload = async function() {
+            await loadCapacityInfo();
+        };
+        
+        async function loadCapacityInfo() {
+            const capacityDiv = document.getElementById('capacityInfo');
+            
+            try {
+                const response = await fetch('oracle-check-capacity.php');
+                const data = await response.json();
+                
+                if (data.success) {
+                    if (data.is_full) {
+                        capacityDiv.className = 'capacity-info full';
+	capacityDiv.innerHTML = `
+	    <button class="refresh-btn" onclick="refreshCapacity()" id="refreshBtn">
+	        <span class="icon">🔄</span>
+	        <span>Refresh</span>
+	    </button>
+	    <div style="font-size: 0.9em; color: var(--danger-red); margin-bottom: 8px;">🔴 GAME STATUS</div>
+	    <div style="font-size: 1.4em; color: var(--danger-red); font-weight: 800;">
+		GAME AT CAPACITY
+	    </div>
+	    <div style="font-size: 1.2em; margin-top: 5px; color: var(--text-secondary);">
+		${data.active_players}/16 Players Active
+	    </div>
+	`;
+                    } else {
+                        capacityDiv.className = 'capacity-info';
+                       capacityDiv.innerHTML = `
+	    <button class="refresh-btn" onclick="refreshCapacity()" id="refreshBtn">
+	        <span class="icon">🔄</span>
+	        <span>Refresh</span>
+	    </button>
+	    <div style="font-size: 0.9em; color: var(--text-secondary); margin-bottom: 8px;">🎮 GAME STATUS</div>
+	    <div style="font-size: 1.4em; margin-bottom: 5px;">
+		<span style="color: var(--primary-gold);">${data.active_players}</span> 
+		<span style="color: var(--text-secondary);">Active Players</span>
+	    </div>
+	    <div style="font-size: 1.6em; color: var(--success-green); font-weight: 800;">
+		${data.spots_available} SPOT${data.spots_available !== 1 ? 'S' : ''} AVAILABLE
+	    </div>
+	`;
+                    }
+                }
+            } catch (error) {
+                capacityDiv.style.display = 'none';
+            }
+        }
+        
+        async function refreshCapacity() {
+            const refreshBtn = document.getElementById('refreshBtn');
+            if (refreshBtn) {
+                refreshBtn.classList.add('spinning');
+            }
+            
+            await loadCapacityInfo();
+            
+            // Remove spinning class after animation completes
+            setTimeout(() => {
+                const newRefreshBtn = document.getElementById('refreshBtn');
+                if (newRefreshBtn) {
+                    newRefreshBtn.classList.remove('spinning');
+                }
+            }, 500);
+        }
+        
+        function goToStep(stepNumber) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step' + stepNumber).classList.add('active');
+            // When entering step 3, refresh the button state (handles pre-filled address)
+            if (stepNumber === 3) {
+                setTimeout(() => {
+                    if (typeof updateRegisterButtonState === 'function') {
+                        updateRegisterButtonState();
+                    }
+                }, 50);
+            }
+        }
+        
+        async function validateCode() {
+            const code = document.getElementById('accessCode').value.trim();
+            const spinner = document.getElementById('loadingSpinner');
+            
+            if (!code) {
+                showStatus('codeStatus', 'Please enter an access code', 'error');
+                return;
+            }
+            
+            spinner.classList.add('active');
+            
+            try {
+                const response = await fetch('oracle-validate-code.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code: code })
+                });
+                
+                const data = await response.json();
+                
+                if (data.valid) {
+                    validatedCode = code;
+                    const remainingText = data.master ? 'Unlimited' : data.remaining;
+                    
+                    if (data.existing_user) {
+                        showStatus('codeStatus', `✓ Welcome back, ${data.username}! Redirecting to game...`, 'success');
+                        
+                        sessionStorage.setItem('oracle_code', code);
+                        sessionStorage.setItem('oracle_username', data.username);
+                        sessionStorage.setItem('oracle_address', data.address);
+                        sessionStorage.setItem('oracle_registered_at', (data.registered_at * 1000).toString());
+                        
+                        setTimeout(() => {
+                            window.location.href = 'oracle-game.html';
+                        }, 1500);
+                    } else {
+                        showStatus('codeStatus', `✓ Valid code! ${remainingText} predictions remaining.`, 'success');
+                        
+                        await loadTakenUsernames();
+                        await loadCapacityInfo();
+                        
+                        spinner.classList.remove('active');
+                        
+                        setTimeout(() => goToStep(2), 1500);
+                    }
+                } else {
+                    spinner.classList.remove('active');
+                    showStatus('codeStatus', '✗ ' + data.error, 'error');
+                }
+            } catch (error) {
+                spinner.classList.remove('active');
+                showStatus('codeStatus', 'Error validating code: ' + error.message, 'error');
+            }
+        }
+        
+        async function loadTakenUsernames() {
+            try {
+                const response = await fetch('oracle-get-state.php');
+                const data = await response.json();
+                
+                if (data.success) {
+                    takenUsernames = data.registrations.map(r => r.username);
+                }
+            } catch (error) {
+                console.error('Error loading taken usernames:', error);
+                takenUsernames = [];
+            }
+        }
+        
+        function loadUsernames() {
+            const category = document.getElementById('categorySelect').value;
+            
+            if (!category) {
+                document.getElementById('usernameGrid').style.display = 'none';
+                return;
+            }
+            
+            const usernames = usernameData[category];
+            const usernameList = document.getElementById('usernameList');
+            
+            usernameList.innerHTML = usernames.map(name => {
+                const isTaken = takenUsernames.includes(name);
+                return `
+                    <div class="username-option ${isTaken ? 'taken' : ''}" 
+                         onclick="${isTaken ? '' : 'selectUsername(\'' + name + '\')'}">
+                        ${name}${isTaken ? ' ✗' : ''}
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('usernameGrid').style.display = 'block';
+        }
+        
+        function selectUsername(username) {
+            selectedUsername = username;
+            
+            document.querySelectorAll('.username-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+            
+            showStatus('usernameStatus', `Selected: ${username}`, 'info');
+            document.getElementById('nextToStep3').disabled = false;
+        }
+        
+        // Enable Complete Registration only when address looks valid AND checkbox is ticked
+        function updateRegisterButtonState() {
+            const checkbox = document.getElementById('disclaimerCheckbox');
+            const addressEl = document.getElementById('adaAddress');
+            const btn = document.getElementById('completeRegBtn');
+            if (!checkbox || !addressEl || !btn) return;
+            const adaAddress = addressEl.value.trim();
+            const hasValidAddress = adaAddress.startsWith('addr1') && adaAddress.length >= 50;
+            btn.disabled = !(checkbox.checked && hasValidAddress);
+        }
+
+        async function completeRegistration() {
+            const adaAddress = document.getElementById('adaAddress').value.trim();
+            const disclaimerAccepted = document.getElementById('disclaimerCheckbox').checked;
+            if (!disclaimerAccepted) {
+                showStatus('registrationStatus', 'You must read and accept the terms to register.', 'error');
+                return;
+            }
+            const spinner = document.getElementById('registrationSpinner');
+            const completeBtn = document.getElementById('completeRegBtn');
+            
+            if (!adaAddress) {
+                showStatus('registrationStatus', 'Please enter your ADA address', 'error');
+                return;
+            }
+            
+            if (!adaAddress.startsWith('addr1')) {
+                showStatus('registrationStatus', 'Invalid ADA address format (must start with addr1)', 'error');
+                return;
+            }
+            
+            // Show spinner and disable button
+            spinner.classList.add('active');
+            completeBtn.disabled = true;
+            
+            try {
+                const response = await fetch('oracle-register-user.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        code: validatedCode,
+                        username: selectedUsername,
+                        address: adaAddress,
+                        disclaimer_accepted: true,
+                        disclaimer_accepted_at: new Date().toISOString(),
+                        disclaimer_version: 'v1.0'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // Hide spinner
+                spinner.classList.remove('active');
+                
+                if (data.success) {
+                    showStatus('registrationStatus', 
+                        '✓ Registration complete!<br>' +
+                        '<strong style="color: #FFD700;">⚠️ Important: Make your first prediction within 24 hours or you will be deregistered!</strong><br>' +
+                        'Redirecting to game...', 
+                        'success');
+                    
+                    sessionStorage.setItem('oracle_code', validatedCode);
+                    sessionStorage.setItem('oracle_username', selectedUsername);
+                    sessionStorage.setItem('oracle_address', adaAddress);
+                    sessionStorage.setItem('oracle_registered_at', Date.now().toString());
+                    
+                    setTimeout(() => {
+                        window.location.href = 'oracle-game.html';
+                    }, 7000);
+                } else {
+                    completeBtn.disabled = false;
+                    showStatus('registrationStatus', '✗ ' + data.error, 'error');
+                }
+            } catch (error) {
+                spinner.classList.remove('active');
+                completeBtn.disabled = false;
+                showStatus('registrationStatus', 'Registration failed: ' + error.message, 'error');
+            }
+        }
+        
+        function showStatus(elementId, message, type) {
+            const statusDiv = document.getElementById(elementId);
+            statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+        }
+        function enterAsGuest() {
+	    // Set guest session
+	    sessionStorage.setItem('oracle_code', 'GUEST');
+	    sessionStorage.setItem('oracle_username', 'Guest Observer');
+	    sessionStorage.setItem('oracle_address', 'guest');
+	    sessionStorage.setItem('oracle_guest_mode', 'true');
+	    
+	    // Redirect to game
+	    window.location.href = 'oracle-game.html';
+	}
+        document.getElementById('accessCode').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') validateCode();
+        });
+        
+        document.getElementById('adaAddress').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') completeRegistration();
+        });
+    </script>
+<!--Start of Tawk.to Script-->
+<script type="text/javascript">
+var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+(function(){
+var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+s1.async=true;
+s1.src='https://embed.tawk.to/608eb94d62662a09efc426c3/1f4mo7lgi';
+s1.charset='UTF-8';
+s1.setAttribute('crossorigin','*');
+s0.parentNode.insertBefore(s1,s0);
+})();
+</script>
+<!--End of Tawk.to Script-->
+</body>
+</html>

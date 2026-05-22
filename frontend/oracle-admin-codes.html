@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oracle Game Admin - Manage Codes</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #FFD700;
+            margin-bottom: 10px;
+        }
+        
+        .login-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .admin-content {
+            display: none;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            color: #333;
+            box-sizing: border-box;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #2ed573, #17c0eb);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #ff4757;
+            color: white;
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+        
+        .code-list {
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .code-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .code-table th {
+            background: rgba(255,255,255,0.15);
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: bold;
+            border-bottom: 2px solid rgba(255,255,255,0.3);
+            font-size: 0.95em;
+        }
+        
+        .code-table td {
+            padding: 10px 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            vertical-align: middle;
+        }
+        
+        .code-table tr {
+            background: rgba(255,255,255,0.05);
+        }
+        
+        .code-table tr:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .code-table tr.exhausted {
+            background: rgba(255,0,0,0.15);
+            opacity: 0.7;
+        }
+        
+        .code-value {
+            font-weight: bold;
+            color: #FFD700;
+            font-size: 1.05em;
+        }
+        
+        .username-value {
+            color: #17c0eb;
+            font-weight: bold;
+        }
+        
+        .tag-value {
+            color: #ffa502;
+            font-style: italic;
+        }
+        
+        .date-value {
+            color: #e1b12c;
+            font-size: 0.9em;
+        }
+        
+        .usage-value {
+            color: #2ed573;
+            font-weight: bold;
+        }
+        
+        .status-active {
+            color: #2ed573;
+            font-weight: bold;
+        }
+        
+        .status-exhausted {
+            color: #ff4757;
+            font-weight: bold;
+        }
+        
+        .no-user {
+            color: rgba(255,255,255,0.4);
+            font-style: italic;
+        }
+        
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            text-align: center;
+        }
+        
+        .status.success {
+            background: rgba(0,255,0,0.2);
+            border: 1px solid #2ed573;
+        }
+        
+        .status.error {
+            background: rgba(255,0,0,0.2);
+            border: 1px solid #ff4757;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #FFD700;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .form-row input {
+            flex: 1;
+        }
+
+        .toggle-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .toggle-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .sort-group, .filter-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .sort-group label, .filter-group label {
+            color: white;
+            font-weight: bold;
+        }
+
+        .sort-group select, .filter-group select {
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Oracle Game - Code Manager</h1>
+            <p>Generate and manage entry codes (8 predictions per code)</p>
+        </div>
+        
+        <div class="login-section" id="loginSection">
+            <div class="input-group">
+                <label>Admin Password:</label>
+                <input type="password" id="adminPassword" placeholder="Enter admin password">
+            </div>
+            <button class="btn btn-primary" onclick="login()">Login</button>
+        </div>
+        
+        <div class="admin-content" id="adminContent">
+            <div class="stats" id="stats">
+                <div class="stat-box">
+                    <div class="stat-number" id="totalCodes">0</div>
+                    <div>Total Codes</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="activeCodes">0</div>
+                    <div>Active Codes</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="exhaustedCodes">0</div>
+                    <div>Exhausted</div>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label>Generate New Code:</label>
+                <div class="form-row">
+                    <input type="text" id="newCode" placeholder="Code (leave blank to auto-generate)" style="flex: 2;">
+                    <input type="text" id="codeTag" placeholder="Tag/Name (optional, private)" style="flex: 2;">
+                    <button class="btn btn-primary" onclick="generateCode()">Create Code</button>
+                </div>
+                <small style="color: rgba(255,255,255,0.7); display: block; margin-top: 5px;">
+                    Tag is private and only visible to you - use it to track who you gave each code to
+                </small>
+            </div>
+            
+            <div id="statusMessage"></div>
+            
+            <div class="code-list">
+                <h3>All Entry Codes</h3>
+                <div class="controls-row">
+                    <button class="btn btn-primary" onclick="refreshCodes()">Refresh List</button>
+                    <button class="toggle-btn" onclick="toggleExhausted()" id="toggleBtn">Hide Exhausted Codes</button>
+                    <div class="filter-group">
+                        <label for="filterSelect">Filter:</label>
+                        <select id="filterSelect" onchange="applyFilterAndSort()">
+                            <option value="all">All Codes</option>
+                            <option value="registered">Only Registered</option>
+                            <option value="unregistered">Only Unregistered</option>
+                        </select>
+                    </div>
+                    <div class="sort-group">
+                        <label for="sortSelect">Sort by:</label>
+                        <select id="sortSelect" onchange="applyFilterAndSort()">
+                            <option value="registered-old">Date Registered (Oldest First)</option>
+                            <option value="registered-new">Date Registered (Newest First)</option>
+                            <option value="created-old">Date Created (Oldest First)</option>
+                            <option value="created-new">Date Created (Newest First)</option>
+                            <option value="used-high">Used (High to Low)</option>
+                            <option value="used-low">Used (Low to High)</option>
+                            <option value="remaining-high">Remaining (High to Low)</option>
+                            <option value="remaining-low">Remaining (Low to High)</option>
+                            <option value="code-asc">Code (A-Z)</option>
+                            <option value="code-desc">Code (Z-A)</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="codesTableContainer"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let isLoggedIn = false;
+        let showExhausted = true;
+        let allCodes = [];
+        
+        window.onload = async function() {
+            try {
+                const response = await fetch('oracle-admin-auth.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'check' })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success && data.loggedIn) {
+                    isLoggedIn = true;
+                    document.getElementById('loginSection').style.display = 'none';
+                    document.getElementById('adminContent').style.display = 'block';
+                    loadCodes();
+                }
+            } catch (error) {
+                console.error('Session check failed:', error);
+            }
+        };
+        
+        async function login() {
+            const password = document.getElementById('adminPassword').value;
+            
+            if (!password) {
+                alert('Please enter a password');
+                return;
+            }
+            
+            try {
+                const response = await fetch('oracle-admin-auth.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        action: 'login',
+                        password: password 
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    isLoggedIn = true;
+                    document.getElementById('loginSection').style.display = 'none';
+                    document.getElementById('adminContent').style.display = 'block';
+                    document.getElementById('adminPassword').value = '';
+                    loadCodes();
+                } else {
+                    alert('Invalid password');
+                    document.getElementById('adminPassword').value = '';
+                }
+            } catch (error) {
+                alert('Login failed: ' + error.message);
+            }
+        }
+        
+        async function loadCodes() {
+            try {
+                const response = await fetch('oracle-manage-codes.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'list' })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    allCodes = data.codes;
+                    applyFilterAndSort();
+                    updateStats(data.stats);
+                } else {
+                    showStatus('Error loading codes: ' + data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Error: ' + error.message, 'error');
+            }
+        }
+        
+        function formatTimestamp(timestamp) {
+            if (!timestamp) return 'Unknown';
+            
+            const date = new Date(timestamp * 1000);
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            
+            const day = date.getDate();
+            const month = months[date.getMonth()];
+            const year = date.getFullYear();
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            
+            return `${day} ${month} ${year} ${hours}:${minutes}`;
+        }
+        
+        function applyFilterAndSort() {
+            const filterBy = document.getElementById('filterSelect').value;
+            const sortBy = document.getElementById('sortSelect').value;
+            
+            // Apply filter
+            let filteredCodes = [...allCodes];
+            if (filterBy === 'registered') {
+                filteredCodes = filteredCodes.filter(code => code.username !== null);
+            } else if (filterBy === 'unregistered') {
+                filteredCodes = filteredCodes.filter(code => code.username === null);
+            }
+            
+            // Apply sort
+            switch(sortBy) {
+                case 'registered-old':
+                    filteredCodes.sort((a, b) => {
+                        if (!a.registered_at && !b.registered_at) return 0;
+                        if (!a.registered_at) return 1;
+                        if (!b.registered_at) return -1;
+                        return a.registered_at - b.registered_at;
+                    });
+                    break;
+                case 'registered-new':
+                    filteredCodes.sort((a, b) => {
+                        if (!a.registered_at && !b.registered_at) return 0;
+                        if (!a.registered_at) return 1;
+                        if (!b.registered_at) return -1;
+                        return b.registered_at - a.registered_at;
+                    });
+                    break;
+                case 'created-old':
+                    filteredCodes.sort((a, b) => {
+                        if (!a.created_at && !b.created_at) return 0;
+                        if (!a.created_at) return 1;
+                        if (!b.created_at) return -1;
+                        return a.created_at - b.created_at;
+                    });
+                    break;
+                case 'created-new':
+                    filteredCodes.sort((a, b) => {
+                        if (!a.created_at && !b.created_at) return 0;
+                        if (!a.created_at) return 1;
+                        if (!b.created_at) return -1;
+                        return b.created_at - a.created_at;
+                    });
+                    break;
+                case 'used-high':
+                    filteredCodes.sort((a, b) => b.used - a.used);
+                    break;
+                case 'used-low':
+                    filteredCodes.sort((a, b) => a.used - b.used);
+                    break;
+                case 'remaining-high':
+                    filteredCodes.sort((a, b) => b.remaining - a.remaining);
+                    break;
+                case 'remaining-low':
+                    filteredCodes.sort((a, b) => a.remaining - b.remaining);
+                    break;
+                case 'code-asc':
+                    filteredCodes.sort((a, b) => a.code.localeCompare(b.code));
+                    break;
+                case 'code-desc':
+                    filteredCodes.sort((a, b) => b.code.localeCompare(a.code));
+                    break;
+            }
+            
+            displayCodes(filteredCodes);
+        }
+        
+        function displayCodes(codes) {
+            const container = document.getElementById('codesTableContainer');
+            
+            if (codes.length === 0) {
+                container.innerHTML = '<p>No codes match the current filter</p>';
+                return;
+            }
+            
+            let tableHTML = `
+                <table class="code-table">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Username</th>
+                            <th>Tag</th>
+                            <th>Created</th>
+                            <th>Registered</th>
+                            <th>Used</th>
+                            <th>Remaining</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            codes.forEach(code => {
+                const isExhausted = !code.active;
+                const shouldDisplay = showExhausted || !isExhausted;
+                const displayStyle = shouldDisplay ? '' : 'style="display: none;"';
+                const rowClass = isExhausted ? 'exhausted' : '';
+                
+                const username = code.username ? `<span class="username-value">${code.username}</span>` : `<span class="no-user">Not registered</span>`;
+                const tag = code.tag ? `<span class="tag-value">${code.tag}</span>` : '-';
+                const createdDate = `<span class="date-value">${formatTimestamp(code.created_at)}</span>`;
+                const registeredDate = `<span class="date-value">${formatTimestamp(code.registered_at)}</span>`;
+                const statusHTML = code.active ? `<span class="status-active">Active</span>` : `<span class="status-exhausted">EXHAUSTED</span>`;
+                
+                tableHTML += `
+                    <tr class="${rowClass}" data-exhausted="${isExhausted}" ${displayStyle}>
+                        <td><span class="code-value">${code.code}</span></td>
+                        <td>${username}</td>
+                        <td>${tag}</td>
+                        <td>${createdDate}</td>
+                        <td>${registeredDate}</td>
+                        <td><span class="usage-value">${code.used}/5</span></td>
+                        <td><span class="usage-value">${code.remaining}</span></td>
+                        <td>${statusHTML}</td>
+                        <td><button class="btn btn-danger" onclick="deleteCode('${code.code}')">Delete</button></td>
+                    </tr>
+                `;
+            });
+            
+            tableHTML += `
+                    </tbody>
+                </table>
+            `;
+            
+            container.innerHTML = tableHTML;
+        }
+        
+        function updateStats(stats) {
+            document.getElementById('totalCodes').textContent = stats.total;
+            document.getElementById('activeCodes').textContent = stats.active;
+            document.getElementById('exhaustedCodes').textContent = stats.exhausted;
+        }
+        
+        async function generateCode() {
+            const code = document.getElementById('newCode').value.trim();
+            const tag = document.getElementById('codeTag').value.trim();
+            
+            try {
+                const response = await fetch('oracle-manage-codes.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        action: 'add', 
+                        code: code,
+                        tag: tag
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showStatus(data.message, 'success');
+                    document.getElementById('newCode').value = '';
+                    document.getElementById('codeTag').value = '';
+                    loadCodes();
+                } else {
+                    showStatus('Error: ' + data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Error: ' + error.message, 'error');
+            }
+        }
+        
+        async function deleteCode(code) {
+            if (!confirm('Delete code: ' + code + '?')) return;
+            
+            try {
+                const response = await fetch('oracle-manage-codes.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'delete', code: code })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showStatus('Code deleted', 'success');
+                    loadCodes();
+                } else {
+                    showStatus('Error: ' + data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Error: ' + error.message, 'error');
+            }
+        }
+        
+        function refreshCodes() {
+            loadCodes();
+        }
+        
+        function toggleExhausted() {
+            showExhausted = !showExhausted;
+            const btn = document.getElementById('toggleBtn');
+            btn.textContent = showExhausted ? 'Hide Exhausted Codes' : 'Show Exhausted Codes';
+            
+            const exhaustedRows = document.querySelectorAll('tr[data-exhausted="true"]');
+            exhaustedRows.forEach(row => {
+                row.style.display = showExhausted ? '' : 'none';
+            });
+        }
+        
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+            
+            setTimeout(() => {
+                statusDiv.innerHTML = '';
+            }, 5000);
+        }
+        
+        document.getElementById('adminPassword').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') login();
+        });
+        
+        document.getElementById('newCode').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') generateCode();
+        });
+    </script>
+</body>
+</html>

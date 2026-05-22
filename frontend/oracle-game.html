@@ -1,0 +1,4261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Soracles - Oracle Prediction Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary-gold: #FFD700;
+            --secondary-gold: #FFA500;
+            --success-green: #2ed573;
+            --danger-red: #ff4757;
+            --info-blue: #17c0eb;
+            --bg-dark: #0a0e1a;
+            --bg-card: #141824;
+            --bg-card-hover: #1a1f2e;
+            --border-color: #2a3244;
+            --text-primary: #ffffff;
+            --text-secondary: #a8b3d0;
+            --text-muted: #6b7794;
+        }
+        
+        body {
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+            font-size: 13px;
+            line-height: 1.4;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -20%;
+            left: -20%;
+            width: 140%;
+            height: 140%;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(255, 215, 0, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 60%, rgba(46, 213, 115, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 50% 90%, rgba(23, 192, 235, 0.15) 0%, transparent 50%);
+            animation: floatBackground 30s ease-in-out infinite;
+            pointer-events: none;
+            z-index: -1;
+            filter: blur(60px);
+        }
+
+        @keyframes floatBackground {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); opacity: 0.8; }
+            25% { transform: translate(-30px, -40px) rotate(2deg); opacity: 0.9; }
+            50% { transform: translate(30px, -20px) rotate(-2deg); opacity: 1; }
+            75% { transform: translate(-20px, 30px) rotate(1deg); opacity: 0.9; }
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 215, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(46, 213, 115, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 60s linear infinite;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 55px 15px 15px;
+        }
+        
+        .header-bar {
+            background: linear-gradient(90deg, rgba(20, 24, 36, 0.98) 0%, rgba(26, 31, 46, 0.98) 100%);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 8px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .header-bar-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .header-bar-actions .icon-btn-labeled {
+            min-width: auto;
+            height: 30px;
+            font-size: 12px;
+            padding: 0 12px;
+            border-radius: 16px;
+        }
+        .header-bar-actions .icon-btn-labeled .icon-btn-text {
+            font-size: 11px;
+        }
+        .header-bar-actions .wallet-pill {
+            padding: 5px 14px;
+            font-size: 12px;
+            border-radius: 16px;
+        }
+
+        /* Header info pills (Charli3 + GNP1) - cleanly unified */
+        .header-info {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .header-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .header-pill:hover {
+            background: rgba(255,255,255,0.07);
+            transform: translateY(-1px);
+        }
+        .header-pill-icon { font-size: 14px; line-height: 1; }
+        .header-pill-text { color: var(--text-primary); }
+        .header-pill-charli3 {
+            border-left: 3px solid var(--info-blue);
+        }
+        .header-pill-charli3:hover {
+            border-color: var(--info-blue);
+            background: rgba(23, 192, 235, 0.08);
+        }
+        .header-pill-gnp1 {
+            border-left: 3px solid var(--success-green);
+        }
+        .header-pill-gnp1:hover {
+            border-color: var(--success-green);
+            background: rgba(46, 213, 115, 0.08);
+        }
+        @media (max-width: 600px) {
+            .header-pill { font-size: 11px; padding: 4px 10px; }
+            .header-pill-text { font-size: 11px; }
+        }
+
+        .pool-notice a {
+            color: var(--success-green);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .tech-menu {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* On desktop the group acts as if it's not there - children show inline */
+        .tech-menu-group {
+            display: contents;
+        }
+
+        /* Hamburger toggle hidden on desktop */
+        .tech-menu-toggle {
+            display: none;
+        }
+
+        .tech-link {
+            padding: 8px 12px;
+            background: rgba(46, 213, 115, 0.08);
+            border: 2px solid rgba(46, 213, 115, 0.4);
+            border-radius: 6px;
+            color: var(--success-green);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            white-space: nowrap;
+            text-align: center;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .tech-link:hover {
+            background: rgba(46, 213, 115, 0.15);
+            border-color: var(--success-green);
+            transform: translateY(-1px);
+        }
+        
+        .tech-link.schedule {
+            background: linear-gradient(135deg, #17c0eb 0%, #1e90ff 100%);
+            border-color: #1e90ff;
+            color: white;
+        }
+        
+        .tech-link.logout {
+            background: linear-gradient(135deg, #ff4757 0%, #ff6b6b 100%);
+            border-color: #ff4757;
+            color: white;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .header h1 {
+            color: var(--primary-gold);
+            margin-bottom: 8px;
+            font-size: 2.2em;
+        }
+        
+        .header .welcome {
+            color: var(--info-blue);
+            font-size: 1.1em;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .panel {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+
+        .panel:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--primary-gold);
+            box-shadow: 0 8px 16px rgba(255, 215, 0, 0.1);
+        }
+
+        .panel h3 {
+            color: var(--primary-gold);
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            text-align: center;
+        }
+
+        .oracle-price {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .price-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: var(--success-green);
+            margin: 10px 0;
+        }
+
+        .price-timestamp {
+            color: var(--info-blue);
+            font-size: 0.95em;
+        }
+
+        .oracle-notice {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.8em;
+            margin-top: 10px;
+            padding: 8px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 5px;
+            line-height: 1.4;
+        }
+
+        .prediction-form {
+            background: rgba(0,0,0,0.2);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .prediction-usage {
+            text-align: center;
+            color: var(--info-blue);
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(23, 192, 235, 0.1);
+            border-radius: 8px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--text-secondary);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            color: var(--text-primary);
+            background: var(--bg-card);
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary-gold);
+            background: var(--bg-card-hover);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--success-green), var(--info-blue));
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 213, 115, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid var(--border-color);
+            margin-top: 10px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            padding: 12px;
+            border-radius: 8px;
+            margin: 12px 0;
+            text-align: center;
+            border: 1px solid;
+            font-size: 0.95em;
+        }
+
+        .status.success {
+            background: rgba(46, 213, 115, 0.2);
+            border-color: var(--success-green);
+            color: var(--success-green);
+        }
+
+        .status.error {
+            background: rgba(255, 71, 87, 0.2);
+            border-color: var(--danger-red);
+            color: var(--danger-red);
+        }
+
+        .status.info {
+            background: rgba(23, 192, 235, 0.2);
+            border-color: var(--info-blue);
+            color: var(--info-blue);
+        }
+
+        .unified-countdown {
+            text-align: center;
+            padding: 12px;
+            margin-top: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            font-size: 1em;
+            line-height: 1.6;
+            border: 1px solid var(--border-color);
+            min-height: 120px;
+        }
+
+        .leaderboard {
+            max-height: 600px;
+            overflow-y: auto;
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+        }
+
+        .leaderboard-item {
+            background: var(--bg-card);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid var(--info-blue);
+            transition: all 0.3s;
+        }
+
+        .leaderboard-item:hover {
+            background: var(--bg-card-hover);
+            transform: translateX(3px);
+        }
+
+        .leaderboard-item.current-user {
+            border-left-color: var(--primary-gold);
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .leaderboard-item.exhausted {
+            background: rgba(155, 89, 182, 0.15);
+            opacity: 0.8;
+            border-left-color: #9b59b6;
+        }
+
+        .leaderboard-item.exhausted .player-name::after {
+            content: " RETIRED";
+            font-size: 0.6em;
+            color: #9b59b6;
+            font-weight: 700;
+            background: rgba(155, 89, 182, 0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 8px;
+        }
+
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .player-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: var(--primary-gold);
+        }
+
+        .player-address {
+            color: var(--info-blue);
+            font-size: 0.85em;
+            font-family: monospace;
+        }
+
+        .player-stats {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            color: var(--success-green);
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .toggle-exhausted-btn {
+            background: rgba(155, 89, 182, 0.3);
+            color: white;
+            border: 2px solid #9b59b6;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin-bottom: 12px;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .toggle-exhausted-btn:hover {
+            background: rgba(155, 89, 182, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .your-prediction {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border: 1px solid var(--border-color);
+            min-height: 100px;
+        }
+
+        .your-prediction h4 {
+            color: var(--primary-gold);
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .prediction-loading {
+            text-align: center;
+            color: var(--text-muted);
+            font-style: italic;
+            padding: 20px 0;
+        }
+
+        .available-funds {
+            background: rgba(46, 213, 115, 0.1);
+            border: 2px solid var(--success-green);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .funds-label {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+
+        .funds-value {
+            color: var(--success-green);
+            font-size: 2.2em;
+            font-weight: bold;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid var(--primary-gold);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.95);
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: block;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            margin: 3% auto;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 900px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary-gold);
+        }
+
+        .modal-close {
+            color: var(--text-muted);
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            background: none;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+            transform: rotate(90deg);
+        }
+
+        .modal-section {
+            margin-bottom: 25px;
+        }
+
+        .modal-section h3 {
+            color: var(--primary-gold);
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        .modal-section p,
+        .modal-section ul {
+            color: var(--text-secondary);
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        .modal-section ul {
+            margin-left: 20px;
+        }
+
+        .modal-section li {
+            margin-bottom: 8px;
+        }
+
+        .info-box {
+            background: rgba(23, 192, 235, 0.1);
+            border: 1px solid var(--info-blue);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .warning-box {
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid var(--primary-gold);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .danger-box {
+            background: rgba(255, 71, 87, 0.1);
+            border: 1px solid var(--danger-red);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .footer {
+            margin-top: 30px;
+            padding: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .footer p {
+            color: var(--text-secondary);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .footer a {
+            color: var(--success-green);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* ===== NEW REDESIGN STYLES ===== */
+
+        /* Top icon-only action bar */
+        .top-icon-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: var(--bg-card);
+            border: 2px solid rgba(255, 215, 0, 0.5);
+            border-radius: 12px;
+            padding: 10px 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 0 12px rgba(255, 215, 0, 0.08);
+        }
+
+        .top-icon-bar-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary-gold);
+            font-weight: 700;
+            font-size: 1em;
+        }
+
+        .top-icon-bar-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            width: 100%;
+            align-items: center;
+        }
+        /* Rewards button pushed to the right */
+        .top-icon-bar-buttons .rewards-prominent {
+            margin-left: auto;
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.2s;
+            padding: 0;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-card-hover);
+            color: var(--primary-gold);
+            border-color: var(--primary-gold);
+        }
+
+        .icon-btn.active {
+            background: rgba(255, 215, 0, 0.1);
+            color: var(--primary-gold);
+            border-color: var(--primary-gold);
+        }
+
+        /* Labelled icon button (icon + text on desktop) */
+        .icon-btn-labeled {
+            width: auto;
+            min-width: 140px;
+            padding: 0 12px;
+            gap: 6px;
+            justify-content: center;
+        }
+        /* Header-bar-actions overrides min-width since space is tight */
+        .header-bar-actions .icon-btn-labeled {
+            min-width: 100px;
+        }
+
+        .icon-btn-labeled .icon-btn-icon {
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        .icon-btn-labeled .icon-btn-text {
+            font-size: 0.85em;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+        }
+
+        .icon-btn-labeled:hover .icon-btn-text {
+            color: var(--primary-gold);
+        }
+
+        /* ===== TOOLTIPS ===== */
+
+        /* Inline term style cue (dotted underline + help cursor) */
+        .term-with-tooltip {
+            border-bottom: 1px dotted currentColor;
+            cursor: help;
+        }
+
+        /* Card-level tooltip trigger: no visual change at rest */
+        [data-card-tooltip] {
+            position: relative;
+        }
+
+        /* Single floating tooltip element (JS-managed, appended to <body> to escape overflow) */
+        .js-floating-tooltip {
+            position: fixed;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--primary-gold);
+            font-size: 0.85em;
+            font-weight: 500;
+            line-height: 1.45;
+            text-transform: none;
+            letter-spacing: normal;
+            text-align: left;
+            max-width: 300px;
+            min-width: 180px;
+            z-index: 10000;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.12s ease;
+        }
+
+        .js-floating-tooltip::after {
+            content: '';
+            position: absolute;
+            left: var(--arrow-left, 50%);
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+        }
+
+        .js-floating-tooltip[data-placement="above"]::after {
+            top: 100%;
+            border-top-color: var(--primary-gold);
+        }
+
+        .js-floating-tooltip[data-placement="below"]::after {
+            bottom: 100%;
+            border-bottom-color: var(--primary-gold);
+        }
+
+        /* ===== END TOOLTIPS ===== */
+
+        /* Wallet balance pill (in top bar) */
+        .wallet-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0,0,0,0.25);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 6px 12px;
+            margin-right: 4px;
+            height: 36px;
+            box-sizing: border-box;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .wallet-pill-icon {
+            font-size: 14px;
+        }
+
+        .wallet-pill-label {
+            font-size: 0.75em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .wallet-pill-value {
+            font-size: 0.95em;
+            color: var(--primary-gold);
+            font-weight: 700;
+        }
+
+        /* 6 focus cards in a 3x2 grid */
+        /* Credited In card: value + sub on one line to keep card height equal */
+        .focus-card-credited-row {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 4px;
+        }
+        .focus-card-credited-row .focus-card-value {
+            display: inline;
+        }
+        .focus-card-credited-sub {
+            font-size: 0.78em;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Progress bar inside focus cards & next-prediction callout */
+        .card-progress-bar {
+            margin-top: 12px;
+            height: 8px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+        .card-progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2ed573, #17c0eb);
+            transition: width 1s linear, background 0.8s ease;
+            border-radius: 4px;
+        }
+        /* Mid stage: yellow/orange (50-80%) */
+        .card-progress-bar-fill.warning {
+            background: linear-gradient(90deg, #FFA500, #FFD700);
+        }
+        /* Late stage: red (80-99%) */
+        .card-progress-bar-fill.danger {
+            background: linear-gradient(90deg, #ff4757, #ff6b81);
+        }
+        /* Final stage: pulsing red (≥ 99.6% = within 5 min of end) */
+        .card-progress-bar-fill.flashing {
+            background: linear-gradient(90deg, #ff4757, #ff6b81);
+            animation: progressFlash 0.7s ease-in-out infinite alternate;
+        }
+        @keyframes progressFlash {
+            from { opacity: 1; box-shadow: 0 0 0 rgba(255,71,87,0); }
+            to   { opacity: 0.55; box-shadow: 0 0 14px rgba(255,71,87,0.85); }
+        }
+        .next-prediction-callout .card-progress-bar {
+            margin-top: 10px;
+        }
+
+        /* Active TX line shown inline inside Make Your Prediction header */
+        .prediction-active-tx-inline {
+            margin: 8px 0 4px 0;
+            padding: 8px 12px;
+            background: rgba(23,192,235,0.06);
+            border-left: 3px solid var(--info-blue);
+            border-radius: 6px;
+            font-size: 0.82em;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            line-height: 1.4;
+        }
+        .prediction-active-tx-label {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .prediction-active-tx-hash {
+            font-family: monospace;
+            color: var(--info-blue);
+        }
+        .prediction-active-tx-link a {
+            color: var(--info-blue);
+            text-decoration: none;
+        }
+        .prediction-active-tx-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* Prominent Rewards button on top icon bar */
+        .icon-btn.rewards-prominent {
+            background: linear-gradient(135deg, #D4AF37, #B8862B);
+            color: #1a1a2e;
+            border: 2px solid #D4AF37;
+            font-weight: 700;
+            padding: 10px 18px;
+            box-shadow: 0 0 12px rgba(255,215,0,0.3);
+            transition: all 0.25s;
+        }
+        .icon-btn.rewards-prominent:hover {
+            background: linear-gradient(135deg, #E6C45A, #D19E45);
+            box-shadow: 0 0 18px rgba(255,215,0,0.55);
+            transform: translateY(-1px);
+        }
+        .icon-btn.rewards-prominent .icon-btn-icon { font-size: 1.2em; }
+        .icon-btn.rewards-prominent .icon-btn-text { font-weight: 800; letter-spacing: 0.5px; }
+
+        /* "Your Prediction at a Glance" container */
+        .prediction-glance-container {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.06) 0%, rgba(255, 215, 0, 0.02) 100%);
+            border: 3px solid var(--primary-gold);
+            border-radius: 12px;
+            padding: 22px 22px 26px 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 0 28px rgba(255, 215, 0, 0.15), inset 0 0 0 1px rgba(255, 215, 0, 0.18);
+        }
+        .prediction-glance-heading {
+            text-align: center;
+            margin: 0 0 14px 0;
+            color: var(--gold);
+            font-size: 1.15em;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .focus-cards-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .focus-card {
+            position: relative;
+            background: linear-gradient(135deg, #232a3d 0%, #1a2031 100%);
+            border: 2px solid var(--primary-gold);
+            border-radius: 14px;
+            padding: 20px 22px 18px;
+            min-width: 0;
+            overflow: hidden;
+            box-shadow: 0 0 0 1px rgba(255, 215, 0, 0.15),
+                        0 6px 18px rgba(0, 0, 0, 0.35);
+            transition: transform 0.25s cubic-bezier(.4, 0, .2, 1),
+                        box-shadow 0.25s ease,
+                        border-color 0.25s ease;
+            cursor: default;
+        }
+
+        /* Hover lift + amplified glow */
+        .focus-card:hover {
+            transform: translateY(-4px);
+            border-color: #ffe450;
+            box-shadow: 0 0 0 1px rgba(255, 228, 80, 0.6),
+                        0 14px 32px rgba(0, 0, 0, 0.55),
+                        0 0 24px rgba(255, 215, 0, 0.2);
+        }
+
+        .focus-card-label {
+            font-size: 0.82em;
+            color: var(--primary-gold);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            opacity: 0.95;
+        }
+
+        .focus-card-value {
+            font-size: 2.4em;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.0;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .focus-card-value-blue {
+            color: var(--info-blue);
+        }
+
+        .focus-card-value-muted {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .focus-card-sub {
+            font-size: 0.85em;
+            color: var(--text-secondary);
+            margin-top: 10px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-weight: 500;
+        }
+        .focus-card-label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .focus-card-label-attribution {
+            color: var(--text-muted);
+            text-transform: none;
+            letter-spacing: 0;
+            font-weight: 500;
+            font-size: 0.95em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .focus-card-attribution-link {
+            color: var(--accent-cyan, #4dc4ff);
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 1px dotted rgba(77, 196, 255, 0.5);
+            transition: color 0.2s, border-color 0.2s;
+        }
+        .focus-card-attribution-link:hover {
+            color: #8edcff;
+            border-bottom-color: rgba(142, 220, 255, 0.95);
+        }
+
+        /* "Your Prediction" card - thick red border to draw attention */
+        #card-prediction {
+            border: 4px solid var(--danger-red);
+            box-shadow: 0 0 0 1px rgba(255, 71, 87, 0.25),
+                        0 0 24px rgba(255, 71, 87, 0.28),
+                        0 6px 18px rgba(0, 0, 0, 0.35);
+        }
+        #card-prediction:hover {
+            box-shadow: 0 0 0 1px rgba(255, 71, 87, 0.4),
+                        0 0 30px rgba(255, 71, 87, 0.4),
+                        0 8px 22px rgba(0, 0, 0, 0.4);
+        }
+
+        /* All Time card: dual-stat split layout */
+        .focus-card-alltime-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .focus-card-alltime-stat {
+            min-width: 0;
+        }
+
+        .focus-card-alltime-num {
+            font-size: 1.7em;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.0;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            letter-spacing: -0.3px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .focus-card-alltime-label {
+            font-size: 0.7em;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        /* Active prediction TX hash line - small, discreet */
+        .active-prediction-tx {
+            font-size: 0.75em;
+            color: var(--text-muted);
+            text-align: center;
+            padding: 8px 12px;
+            margin-bottom: 16px;
+            background: rgba(0,0,0,0.15);
+            border-radius: 6px;
+        }
+
+        .active-prediction-tx-label {
+            font-weight: 600;
+            margin-right: 6px;
+        }
+
+        .active-prediction-tx-hash {
+            font-family: 'Courier New', monospace;
+            color: var(--text-secondary);
+        }
+
+        .active-prediction-tx-link a {
+            color: var(--info-blue);
+            margin-left: 8px;
+            text-decoration: none;
+        }
+
+        .active-prediction-tx-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* Next Scheduled Events prominent box */
+        .next-events-box {
+            background: linear-gradient(135deg, #232a3d 0%, #1a2031 100%);
+            border: 2px solid var(--primary-gold);
+            border-radius: 14px;
+            padding: 16px 20px 18px;
+            margin-bottom: 18px;
+            box-shadow: 0 0 0 1px rgba(255, 215, 0, 0.15),
+                        0 6px 18px rgba(0, 0, 0, 0.35);
+        }
+
+        .next-events-header {
+            font-size: 0.95em;
+            font-weight: 700;
+            color: var(--primary-gold);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .next-events-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        /* Compact next-event-item in the new bottom strip */
+        .main-bottom-row .next-event-item {
+            padding: 10px 14px;
+        }
+
+        .next-event-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+        }
+
+        .next-event-points  { border-left: 4px solid var(--success-green); }
+        .next-event-payout  { border-left: 4px solid var(--secondary-gold); }
+        .next-event-removal { border-left: 4px solid var(--danger-red); }
+
+        .next-event-icon {
+            font-size: 1.8em;
+            flex-shrink: 0;
+        }
+
+        .next-event-text {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .next-event-name {
+            font-size: 0.72em;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .next-event-time {
+            font-size: 1em;
+            font-weight: 700;
+            color: #ffffff;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Main 2-column layout (legacy class kept for safety) */
+        .main-content-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        /* New layout: Top row = Prediction (left) | Glance (right) */
+        .main-top-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-auto-rows: 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+            align-items: stretch;
+        }
+        .main-top-row > .panel,
+        .main-top-row > .prediction-glance-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            height: 100%;
+            margin: 0;
+            box-sizing: border-box;
+        }
+        /* Glance container's focus-cards-row fills remaining vertical space */
+        .main-top-row > .prediction-glance-container > .focus-cards-row {
+            flex: 1 1 auto;
+        }
+        /* Hourglass callout absorbs any extra height in the prediction panel */
+        .main-top-row > .panel > #unifiedCountdown {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+        }
+        .main-top-row > .panel > #unifiedCountdown > .hourglass-callout {
+            flex: 1 1 auto;
+        }
+        /* Prominent border for the prediction panel (matches glance border width) */
+        .panel--prediction {
+            border: 3px solid var(--primary-gold) !important;
+            background: linear-gradient(180deg, rgba(255,215,0,0.04) 0%, var(--bg-card) 30%) !important;
+            box-shadow: 0 0 28px rgba(255, 215, 0, 0.15), inset 0 0 0 1px rgba(255, 215, 0, 0.18);
+        }
+        .panel--prediction:hover {
+            border-color: var(--primary-gold) !important;
+            box-shadow: 0 0 28px rgba(255, 215, 0, 0.15);
+        }
+        /* Input + button on one line, EQUAL width via grid */
+        .prediction-input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 6px;
+            align-items: stretch;
+        }
+        .prediction-input-row input {
+            width: 100%;
+            min-width: 0;
+            margin: 0;
+        }
+        .prediction-input-row .btn {
+            width: 100%;
+            margin: 0;
+            padding: 12px;
+            white-space: nowrap;
+            font-size: 0.95em;
+        }
+        /* Hourglass countdown fills remaining vertical space */
+        #unifiedCountdown {
+            margin-top: auto !important;
+            padding-top: 12px;
+        }
+        .hourglass-callout {
+            background: rgba(255, 215, 0, 0.04);
+            border: 1px solid rgba(255, 215, 0, 0.18);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+            flex: 1 1 auto;
+            min-height: 0;
+        }
+        .hourglass-callout.ready {
+            background: rgba(46, 213, 115, 0.06);
+            border-color: rgba(46, 213, 115, 0.4);
+        }
+        .hourglass-callout.urgent {
+            background: rgba(255, 71, 87, 0.06);
+            border-color: rgba(255, 71, 87, 0.45);
+        }
+        .hourglass-label {
+            font-size: 0.78em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 600;
+        }
+        .hourglass-callout.ready .hourglass-label { color: var(--success-green); }
+        .hourglass-callout.urgent .hourglass-label { color: var(--danger-red); }
+        .hourglass-svg {
+            width: 95px;
+            height: 145px;
+            display: block;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+        }
+        @keyframes hourglassFlip {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(180deg); }
+        }
+        .hourglass-svg.ready-anim {
+            animation: hourglassFlip 3s ease-in-out infinite;
+            transform-origin: center;
+        }
+        @keyframes streamFlow {
+            0% { stroke-dashoffset: 0; }
+            100% { stroke-dashoffset: -8; }
+        }
+        .hourglass-stream {
+            animation: streamFlow 0.5s linear infinite;
+        }
+        @keyframes grainFall {
+            0% { transform: translateY(-6px); opacity: 0; }
+            15% { opacity: 1; }
+            85% { opacity: 1; }
+            100% { transform: translateY(12px); opacity: 0; }
+        }
+        .hourglass-grain {
+            animation: grainFall 0.9s linear infinite;
+            transform-origin: center;
+        }
+        .hourglass-grain.g2 { animation-delay: 0.3s; }
+        .hourglass-grain.g3 { animation-delay: 0.6s; }
+        @keyframes haloPulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.75; }
+        }
+        .hourglass-halo {
+            animation: haloPulse 2.4s ease-in-out infinite;
+        }
+        .hourglass-callout.ready .hourglass-halo { opacity: 0.85; }
+        .hourglass-time-remaining {
+            font-size: 1.5em;
+            font-weight: 800;
+            color: var(--primary-gold);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.5px;
+            line-height: 1.1;
+            text-align: center;
+        }
+        .hourglass-callout.ready .hourglass-time-remaining {
+            color: var(--success-green);
+            font-size: 1.3em;
+        }
+        .hourglass-callout.urgent .hourglass-time-remaining {
+            color: var(--danger-red);
+        }
+
+        /* Prominent flashing banner for observer/guest mode */
+        @keyframes observerPulse {
+            0%, 100% {
+                box-shadow: 0 0 12px rgba(255, 71, 87, 0.6), 0 0 0 2px rgba(255, 71, 87, 0.9) inset;
+                background: linear-gradient(135deg, #ff4757 0%, #c83040 100%);
+            }
+            50% {
+                box-shadow: 0 0 32px rgba(255, 71, 87, 1), 0 0 0 2px rgba(255, 200, 200, 1) inset;
+                background: linear-gradient(135deg, #ff5e6e 0%, #e04050 100%);
+            }
+        }
+        .observer-banner {
+            background: linear-gradient(135deg, #ff4757 0%, #c83040 100%);
+            border: 2px solid #ff8090;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            color: #fff;
+            text-align: center;
+            animation: observerPulse 1.6s ease-in-out infinite;
+            font-weight: 600;
+        }
+        .observer-banner-title {
+            display: block;
+            font-size: 1.05em;
+            font-weight: 800;
+            margin-bottom: 4px;
+            letter-spacing: 0.02em;
+        }
+        .observer-banner-text {
+            display: block;
+            font-size: 0.92em;
+            line-height: 1.45;
+            margin: 0;
+        }
+        .observer-banner a {
+            color: #fff;
+            font-weight: 800;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+        .observer-banner a:hover {
+            color: #ffe0c0;
+        }
+        .hourglass-sub {
+            font-size: 0.82em;
+            color: var(--text-secondary);
+            text-align: center;
+            line-height: 1.4;
+            margin-top: 2px;
+        }
+
+        /* Bottom: events as narrow strip, then leaderboard full-width below */
+        .main-bottom-row {
+            display: block;     /* No grid - children stack full-width */
+            margin-bottom: 16px;
+        }
+        .main-bottom-row > .next-events-box {
+            margin-bottom: 16px;
+        }
+        .main-bottom-row > .next-events-box > .next-events-row {
+            grid-template-columns: repeat(3, 1fr);   /* 3-across strip */
+        }
+        .main-bottom-row > .panel {
+            min-height: 0;
+            overflow: hidden;
+        }
+        .leaderboard-panel .leaderboard {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        /* Inside .main-top-row, glance container's focus cards become 2x3 grid */
+        .main-top-row .focus-cards-row {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        /* Inside .main-bottom-row, next-events stack vertically (narrow column) */
+        .main-bottom-row .next-events-row {
+            grid-template-columns: 1fr;
+        }
+
+        /* Compact funding/support section */
+        .funding-section {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.10) 0%, rgba(46, 213, 115, 0.10) 100%);
+            border: 1px solid rgba(255, 215, 0, 0.4);
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-top: 18px;
+            font-size: 0.88em;
+        }
+        .funding-section-title {
+            color: var(--primary-gold);
+            font-size: 1.0em;
+            font-weight: 700;
+            margin: 0 0 8px 0;
+            text-align: center;
+        }
+        .funding-section-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 14px;
+            align-items: start;
+        }
+        .funding-section-text p {
+            color: var(--text-secondary);
+            line-height: 1.5;
+            font-size: 0.85em;
+            margin: 0 0 6px 0;
+        }
+        .funding-section-text p strong {
+            color: var(--text-primary);
+        }
+        .funding-section-aside {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .funding-wallet-box {
+            background: rgba(46, 213, 115, 0.08);
+            border: 1px solid rgba(46, 213, 115, 0.35);
+            border-radius: 6px;
+            padding: 8px 10px;
+        }
+        .funding-wallet-label {
+            color: var(--text-secondary);
+            font-size: 0.7em;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+        .funding-wallet-address {
+            color: var(--success-green);
+            font-family: 'Courier New', monospace;
+            font-size: 0.78em;
+            word-break: break-all;
+            line-height: 1.4;
+        }
+        .funding-footer-line {
+            font-size: 0.8em;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            text-align: center;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            margin-top: 6px;
+        }
+        .funding-footer-line a {
+            color: var(--success-green);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .funding-footer-line a:hover {
+            text-decoration: underline;
+        }
+
+        /* Prediction box internals */
+        .prediction-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .prediction-header h3 {
+            margin: 0;
+            font-size: 1.05em;
+        }
+
+        .prediction-usage-badge {
+            font-size: 0.78em;
+            background: rgba(255, 215, 0, 0.1);
+            color: var(--primary-gold);
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            font-weight: 600;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .prediction-usage-badge.exhausted {
+            background: rgba(255, 71, 87, 0.1);
+            color: var(--danger-red);
+            border-color: rgba(255, 71, 87, 0.3);
+        }
+
+        .usage-dots {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .usage-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--success-green);
+            box-shadow: 0 0 4px rgba(46, 213, 115, 0.5);
+            display: inline-block;
+        }
+
+        .usage-dot.used {
+            background: var(--danger-red);
+            box-shadow: 0 0 4px rgba(255, 71, 87, 0.5);
+        }
+
+        .your-prediction-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .your-prediction-card {
+            background: rgba(0,0,0,0.25);
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .your-prediction-card-featured {
+            /* Visually emphasised by the larger blue value, not the container */
+        }
+
+        .your-prediction-card-label {
+            font-size: 0.7em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .your-prediction-card-value {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .your-prediction-card-value.featured {
+            font-size: 1.6em;
+            font-weight: 700;
+            color: var(--info-blue);
+            line-height: 1.1;
+        }
+
+        /* Accuracy / If scored now panel */
+        .accuracy-panel {
+            background: rgba(0,0,0,0.25);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+        }
+
+        .accuracy-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .accuracy-panel-title {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .accuracy-tier-pill {
+            font-size: 0.75em;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 20px;
+            background: rgba(0,0,0,0.3);
+        }
+
+        .accuracy-panel-points {
+            font-size: 1.6em;
+            font-weight: 700;
+            line-height: 1.2;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .accuracy-panel-diff {
+            font-size: 0.85em;
+            color: var(--text-secondary);
+            margin-top: 2px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .accuracy-panel-note {
+            font-size: 0.7em;
+            color: var(--text-muted);
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        /* Next prediction allowed callout */
+        .next-prediction-callout {
+            background: rgba(0,0,0,0.25);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        .next-prediction-callout.ready,
+        .next-prediction-callout.urgent {
+            /* Same neutral container; state shown via text colour only */
+        }
+
+        .next-prediction-callout-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75em;
+            color: var(--info-blue);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .next-prediction-callout.ready .next-prediction-callout-label { color: var(--success-green); }
+        .next-prediction-callout.urgent .next-prediction-callout-label { color: var(--danger-red); }
+
+        .next-prediction-callout-main {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: var(--info-blue);
+            line-height: 1.2;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .next-prediction-callout.ready .next-prediction-callout-main { color: var(--success-green); }
+        .next-prediction-callout.urgent .next-prediction-callout-main { color: var(--danger-red); }
+
+        .next-prediction-callout-sub {
+            font-size: 0.85em;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* Removal warning - tighter */
+        .removal-warning-compact {
+            background: rgba(255, 71, 87, 0.1);
+            border: 1px solid rgba(255, 71, 87, 0.4);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-top: 12px;
+            font-size: 0.8em;
+        }
+
+        .removal-warning-compact strong {
+            color: var(--danger-red);
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        /* Leaderboard - new compact card design */
+        .leaderboard-item {
+            background: rgba(0,0,0,0.25);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+
+        .leaderboard-item:hover {
+            background: rgba(0,0,0,0.35);
+            border-color: rgba(255, 215, 0, 0.3);
+        }
+
+        .leaderboard-item.current-user {
+            background: rgba(255, 215, 0, 0.08);
+            border-color: var(--primary-gold);
+        }
+
+        .leaderboard-item.exhausted {
+            opacity: 0.6;
+            border-style: dashed;
+        }
+
+        .leaderboard-item-name-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 6px;
+            gap: 8px;
+        }
+
+        .leaderboard-item-name {
+            font-size: 1em;
+            font-weight: 700;
+            color: var(--info-blue);
+        }
+
+        .leaderboard-item.current-user .leaderboard-item-name { color: var(--info-blue); }
+
+        .leaderboard-item-name .you-tag {
+            font-size: 0.75em;
+            opacity: 0.7;
+            margin-left: 4px;
+            font-weight: 500;
+        }
+
+        .leaderboard-item-address {
+            font-size: 0.7em;
+            color: var(--text-muted);
+            font-family: 'Courier New', monospace;
+        }
+
+        .leaderboard-item-summary {
+            font-size: 0.85em;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .leaderboard-item-summary strong {
+            color: var(--text-primary);
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .leaderboard-item.current-user .leaderboard-item-summary strong { color: var(--primary-gold); }
+
+        .leaderboard-item-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 12px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .leaderboard-stat {
+            min-width: 0;
+        }
+
+        .leaderboard-stat-label {
+            font-size: 0.65em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .leaderboard-stat-value {
+            font-size: 0.95em;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .leaderboard-stat-sub {
+            font-size: 0.7em;
+            color: var(--text-muted);
+            margin-top: 2px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .leaderboard-item.current-user .leaderboard-stat-value { color: var(--primary-gold); }
+
+        /* ===== END NEW REDESIGN STYLES ===== */
+
+        /* Mobile Responsive */
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .player-stats {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            /* Focus cards: 2 cols on tablets (becomes 2x3) */
+            .focus-cards-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .focus-card-value {
+                font-size: 2.1em;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                padding: 110px 10px 10px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .price-value {
+                font-size: 2em;
+            }
+
+            .panel {
+                padding: 20px;
+            }
+
+            .player-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .tech-menu {
+                gap: 6px;
+                width: 100%;
+            }
+
+            .tech-link {
+                font-size: 10px;
+                padding: 8px 8px;
+                flex: 1;
+                min-width: 0;
+            }
+
+            /* Tech menu hamburger: show toggle, hide group items by default, dropdown when open */
+            .tech-menu-toggle {
+                display: inline-block;
+            }
+
+            .tech-menu-group {
+                display: none;
+                position: absolute;
+                top: calc(100% + 6px);
+                right: 0;
+                left: 0;
+                flex-direction: column;
+                background: var(--bg-card);
+                border: 1px solid var(--success-green);
+                border-radius: 10px;
+                padding: 8px;
+                gap: 6px;
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+                z-index: 500;
+            }
+
+            .tech-menu-group.open {
+                display: flex;
+            }
+
+            .tech-menu-group .tech-link {
+                width: 100%;
+                flex: none;
+                text-align: left;
+                padding: 10px 14px;
+            }
+
+            .header-bar {
+                padding-bottom: 8px;
+            }
+
+            /* New layout: stack everything on mobile */
+            .main-content-2col,
+            .main-top-row,
+            .main-bottom-row {
+                grid-template-columns: 1fr;
+            }
+
+            /* On tablet/mobile, keep focus cards as 2x3 (already set) but allow 1col on tiny */
+            .main-top-row .focus-cards-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            /* Funding section: stack the 2-col aside below text */
+            .funding-section-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            /* Hourglass smaller on mobile */
+            .hourglass-svg {
+                width: 78px;
+                height: 120px;
+            }
+            .hourglass-time-remaining { font-size: 1.3em; }
+            .hourglass-callout { min-height: 180px; padding: 12px; }
+
+            /* Input + button stack on mobile */
+            .prediction-input-row {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            /* Labelled icon buttons collapse to icon-only on mobile */
+            .icon-btn-labeled {
+                width: 36px;
+                padding: 0;
+            }
+
+            .icon-btn-labeled .icon-btn-text {
+                display: none;
+            }
+
+            /* Wallet pill: drop the label text, keep value */
+            .wallet-pill-label {
+                display: none;
+            }
+
+            .wallet-pill {
+                padding: 6px 10px;
+            }
+
+            /* Top bar may wrap on small screens */
+            .top-icon-bar {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            /* Next Events: stack vertically on mobile (3 columns is too wide) */
+            .next-events-row,
+            .main-bottom-row > .next-events-box > .next-events-row {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            /* Focus cards: center everything on mobile for visual balance */
+            .focus-card {
+                text-align: center;
+            }
+
+            .focus-card-alltime-grid {
+                justify-items: center;
+            }
+
+            .focus-card-alltime-stat {
+                text-align: center;
+            }
+
+            /* ===== Mobile overflow fixes (≤768px) ===== */
+            html, body {
+                overflow-x: hidden;
+                max-width: 100vw;
+            }
+            .app-container {
+                max-width: 100vw;
+                overflow-x: hidden;
+            }
+            .panel,
+            .leaderboard-item,
+            .focus-card {
+                max-width: 100%;
+                box-sizing: border-box;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+            /* Long monospace strings (TX hashes, wallet addresses) wrap instead of pushing the page wide */
+            .prediction-active-tx-hash,
+            .leaderboard-item-address {
+                word-break: break-all;
+                overflow-wrap: anywhere;
+                white-space: normal !important;
+            }
+            /* Funding / Support gradient panel: tighten padding + force inline boxes inside to stay narrow */
+            .app-container > div[style*="linear-gradient"][style*="padding: 25px"] {
+                padding: 16px !important;
+            }
+            .app-container > div[style*="linear-gradient"] div[style*="padding: 20px"] {
+                padding: 14px !important;
+            }
+            .app-container > div[style*="linear-gradient"] div[style*="padding: 15px"] {
+                padding: 12px !important;
+            }
+            /* Any inline-styled box containing wallet address gets word-break safety */
+            .app-container div[style*="font-family: monospace"] {
+                font-size: 0.78em !important;
+                word-break: break-all;
+                overflow-wrap: anywhere;
+            }
+            /* Leaderboard stats grid: keep 2 cols on tablets but allow shrink */
+            .leaderboard-item-stats {
+                grid-template-columns: 1fr 1fr;
+                gap: 6px 10px;
+            }
+            .leaderboard-stat-value {
+                font-size: 0.85em;
+            }
+            /* Oracle card label row: stack vertically on mobile so "Source: Charli3" sits under the title */
+            .focus-card-label-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 2px;
+            }
+            .focus-card-label-attribution {
+                font-size: 0.85em;
+            }
+            /* Prediction header (h3 + active TX + usage badge): stack vertically */
+            .prediction-header {
+                flex-wrap: wrap;
+            }
+            /* Image / iframe safety */
+            img, iframe, video, canvas {
+                max-width: 100%;
+                height: auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                font-size: 12px;
+            }
+
+            .app-container {
+                padding: 120px 10px 10px;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+
+            .tech-link {
+                font-size: 9px;
+                padding: 6px 6px;
+            }
+
+            /* Focus cards: stack on very small screens */
+            .focus-cards-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .focus-card {
+                padding: 10px 12px;
+            }
+
+            .focus-card-value {
+                font-size: 1.6em;
+            }
+
+            .leaderboard-item-stats {
+                grid-template-columns: 1fr;
+                gap: 4px 0;
+            }
+
+            .leaderboard-stat-value {
+                font-size: 0.8em;
+            }
+
+            /* Very small viewport extras */
+            .app-container > div[style*="linear-gradient"][style*="padding: 25px"] {
+                padding: 12px !important;
+            }
+            .app-container > div[style*="linear-gradient"] h3 {
+                font-size: 1.05em !important;
+            }
+            /* Tighten prediction usage badge */
+            .prediction-usage-badge {
+                font-size: 0.78em;
+            }
+        }
+
+        .leaderboard::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .leaderboard::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+        }
+
+        .leaderboard::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Header Bar -->
+    <div class="header-bar">
+        <div class="header-content">
+            <div class="header-info">
+                <a class="header-pill header-pill-charli3" href="https://charli3.io/" target="_blank" title="Powered by Charli3 Oracle - decentralized feeds for Cardano. Updates ~every 6 hours and on any 5% price move.">
+                    <span class="header-pill-icon">⚡</span>
+                    <span class="header-pill-text">Charli3 Oracle</span>
+                </a>
+                <a class="header-pill header-pill-gnp1" href="https://grahamsnumberplus1.com" target="_blank" title="Support GrahamsNumberPlus1 Cardano Stake Pool by delegating">
+                    <span class="header-pill-icon">🙏</span>
+                    <span class="header-pill-text">Support GNP1 Pool</span>
+                </a>
+            </div>
+            <div class="header-bar-actions">
+                <div class="wallet-pill" title="Funds available for prize payouts">
+                    <span class="wallet-pill-icon">💼</span>
+                    <span class="wallet-pill-label">Wallet</span>
+                    <span class="wallet-pill-value" id="availableFunds">0 ADA</span>
+                </div>
+                <button class="icon-btn icon-btn-labeled" onclick="showModal('disclaimerModal')" title="Disclaimers" aria-label="Disclaimers"><span class="icon-btn-icon">⚠️</span><span class="icon-btn-text">Disclaimers</span></button>
+                <button class="icon-btn icon-btn-labeled" onclick="logout()" title="Log off" aria-label="Log off"><span class="icon-btn-icon">🚪</span><span class="icon-btn-text">Log Off</span></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🔮 Soracles - Predict ADA Price in 24 hours</h1>
+            <div class="welcome" id="welcomeMessage">Loading...</div>
+        </div>
+
+        <!-- Top icon-only action bar -->
+        <div class="top-icon-bar">
+<div class="top-icon-bar-buttons">
+                <button class="icon-btn icon-btn-labeled" onclick="showModal('aboutModal')" title="About" aria-label="About"><span class="icon-btn-icon">ℹ️</span><span class="icon-btn-text">About</span></button>
+                <button class="icon-btn icon-btn-labeled" onclick="showModal('howToPlayModal')" title="How To Play" aria-label="How To Play"><span class="icon-btn-icon">🎮</span><span class="icon-btn-text">How To Play</span></button>
+                <button class="icon-btn icon-btn-labeled" onclick="showModal('scheduleModal')" title="Schedule" aria-label="Schedule"><span class="icon-btn-icon">📅</span><span class="icon-btn-text">Schedule</span></button>
+                <a href="oracle-code.html" class="icon-btn icon-btn-labeled" title="View source code" aria-label="Code" style="text-decoration:none;"><span class="icon-btn-icon">💻</span><span class="icon-btn-text">Code</span></a>
+                <button class="icon-btn icon-btn-labeled rewards-prominent" onclick="showModal('rewardsModal')" title="See how points & ADA payouts work" aria-label="Show rewards info"><span class="icon-btn-icon">🏆</span><span class="icon-btn-text">Rewards</span></button>
+            </div>
+        </div>
+        <!-- Top row: Make Prediction (left) | Current Prediction at a Glance (right, 2x3) -->
+        <div class="main-top-row">
+            <!-- Left: Make Your Prediction -->
+            <div class="panel panel--prediction">
+                <div class="prediction-header">
+                    <h3>Make Your Prediction</h3>
+                    <div class="prediction-active-tx-inline" id="activePredictionTx" style="display: none;">
+                        <span class="prediction-active-tx-label">Active TX:</span>
+                        <span class="prediction-active-tx-hash" id="activePredictionTxHash"></span>
+                        <span class="prediction-active-tx-link" id="activePredictionTxLink"></span>
+                    </div>
+                    <div class="prediction-usage-badge" id="predictionUsage" title="Each user gets 8 predictions per registration code. Used predictions cannot be replaced unless your points convert to ADA, which resets your code."><span class="usage-text">0 used · 8 predictions left</span><span class="usage-dots"><span class="usage-dot"></span><span class="usage-dot"></span><span class="usage-dot"></span><span class="usage-dot"></span><span class="usage-dot"></span><span class="usage-dot"></span><span class="usage-dot"></span><span class="usage-dot"></span></span></div>
+                </div>
+
+                <div class="prediction-form">
+                    <div class="input-group">
+                        <label>ADA/USD Price Prediction <span style="color: var(--text-muted); font-weight: 400; font-size: 0.85em;">(use up to 6 decimals)</span>:</label>
+                        <div class="prediction-input-row">
+                            <input type="number"
+                                   id="predictionInput"
+                                   placeholder="0.269945"
+                                   step="0.000001"
+                                   min="0.10"
+                                   max="10.00">
+                            <button class="btn btn-primary" id="submitBtn" onclick="submitPrediction()">
+                                Submit Prediction
+                            </button>
+                        </div>
+                        <small style="display:block; margin-top:5px; color:var(--text-muted); font-size:0.8em;">
+                            Between $0.100000 and $10.000000
+                        </small>
+                    </div>
+
+                    <div id="predictionStatus"></div>
+                </div>
+
+                <!-- Unified countdown (next prediction allowed / ready / deadline) -->
+                <div id="unifiedCountdown" style="margin-top: 12px;">
+                    <div style="color: var(--text-muted); text-align: center; padding: 10px;">Checking status...</div>
+                </div>
+
+                <!-- Compact inactivity removal warning -->
+                <div class="removal-warning-compact" id="removalWarning" style="display: none;">
+                    <strong>⚠️ Inactivity Removal</strong>
+                    <span id="removalCountdown">Calculating...</span>
+                    <div style="color: var(--text-muted); font-size: 0.85em; margin-top: 4px; line-height: 1.4;">
+                        Make a prediction to reset timer if less than 24h remain. Timer also resets when points are awarded or ADA is paid.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Glance container with 6 focus cards in 2x3 grid -->
+
+            <!-- Focus Cards grouped under "Your Prediction at a Glance" -->
+        <div class="prediction-glance-container">
+            <h2 class="prediction-glance-heading">🎯 Current Prediction at a Glance</h2>
+            <div class="focus-cards-row">
+            <div class="focus-card" id="card-oracle" data-card-tooltip="The current ADA/USD price from the Charli3 oracle. Updates ~every 6 hours. The arrow shows direction of last change (▲ up, ▼ down). All scoring is based on this value.">
+                <div class="focus-card-label focus-card-label-row">
+                    <span>📈 Last Oracle Price</span>
+                    <span class="focus-card-label-attribution">Source: <a href="https://charli3.io/" target="_blank" rel="noopener noreferrer" class="focus-card-attribution-link">Charli3 Oracle</a></span>
+                </div>
+                <div class="focus-card-value" id="oraclePrice">$0.000</div>
+                <div class="focus-card-sub" id="priceTimestamp">Loading...</div>
+            </div>
+            <div class="focus-card" id="card-prediction" data-card-tooltip="The ADA/USD price you predicted. Submitted on-chain at the time shown. Will be scored against the oracle 24h after submission at the next TX2 cron.">
+                <div class="focus-card-label">🎯 Your Prediction</div>
+                <div class="focus-card-value focus-card-value-blue" id="cardPredictionValue">-</div>
+                <div class="focus-card-sub" id="cardPredictionSub">No prediction yet</div>
+            </div>
+            <div class="focus-card" id="card-diff" data-card-tooltip="How far your prediction is from the current oracle price. Smaller difference = higher tier = more points. Updates live as the oracle moves.">
+                <div class="focus-card-label">📏 Current Difference</div>
+                <div class="focus-card-value" id="cardDiffValue">-</div>
+                <div class="focus-card-sub" id="cardDiffSub">Make a prediction</div>
+            </div>
+            <div class="focus-card" id="card-credited" data-card-tooltip="Time until your prediction is scored. Equals 24h after your submission, then rounded up to the next TX2 cron (0:15, 6:15, 12:15, 18:15 UTC). Also the moment you can make your next prediction.">
+                <div class="focus-card-label">⏱️ Your Points Credited In</div>
+                <div class="focus-card-credited-row">
+                    <span class="focus-card-value" id="cardCreditedValue">-</span>
+                    <span class="focus-card-credited-sub" id="cardCreditedSub">Make a prediction</span>
+                </div>
+            </div>
+            <div class="focus-card" id="card-points" data-card-tooltip="How many points your prediction would earn if TX2 ran right now. Updates live with the oracle price. Final value locks when TX2 actually runs.">
+                <div class="focus-card-label">⚡ Potential Points</div>
+                <div class="focus-card-value" id="cardPointsValue">-</div>
+                <div class="focus-card-sub" id="cardPointsSub">at next payout</div>
+            </div>
+            <div class="focus-card" id="card-alltime" data-card-tooltip="Your lifetime statistics. Points = total awarded by all past TX2 runs (doesn't decrease when converted to ADA). ADA = total paid out by all past TX3 runs.">
+                <div class="focus-card-label">🏅 All Time Earnings</div>
+                <div class="focus-card-alltime-grid">
+                    <div class="focus-card-alltime-stat">
+                        <div class="focus-card-alltime-num" id="cardAllTimePoints">-</div>
+                        <div class="focus-card-alltime-label">points</div>
+                    </div>
+                    <div class="focus-card-alltime-stat">
+                        <div class="focus-card-alltime-num" id="cardAllTimeAda">-</div>
+                        <div class="focus-card-alltime-label">ADA</div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+        </div>
+
+        <!-- Bottom row: Next Events (left, narrow) | Leaderboard (right, wider) -->
+        <div class="main-bottom-row">
+            <!-- Left: Next Scheduled Events -->
+
+            <!-- Prominent Next Scheduled Events box -->
+        <div class="next-events-box">
+            <div class="next-events-header">⏰ Next Scheduled Events</div>
+            <div class="next-events-row">
+                <div class="next-event-item next-event-points" data-card-tooltip="System-wide TX2 cron. Runs every 6 hours at 0:15, 6:15, 12:15, 18:15 UTC. Awards points for all predictions that have matured (>24h old). Your specific scoring time may be later - see the Your Points Credited In card.">
+                    <div class="next-event-icon">🏆</div>
+                    <div class="next-event-text">
+                        <div class="next-event-name">Next Points Allocated</div>
+                        <div class="next-event-time" id="inlineNextPoints">Calculating…</div>
+                    </div>
+                </div>
+                <div class="next-event-item next-event-payout" data-card-tooltip="System-wide TX3 cron. Runs on days 1, 4, 7, 10, 13, 16, 19, 22, 25, 28 at 6:25 UTC. Pays ADA to users whose banked points meet a tier threshold (200, 1,000, 10,000, or 50,000 points).">
+                    <div class="next-event-icon">💰</div>
+                    <div class="next-event-text">
+                        <div class="next-event-name">Next ADA Payout</div>
+                        <div class="next-event-time" id="inlineNextPayout">Calculating…</div>
+                    </div>
+                </div>
+                <div class="next-event-item next-event-removal" data-card-tooltip="System-wide TX4 cron. Runs 10 minutes after TX3 (same days, 6:35 UTC). Removes users who used all 8 predictions but have insufficient points for a payout, or who have been inactive for 24+ hours.">
+                    <div class="next-event-icon">🗑️</div>
+                    <div class="next-event-text">
+                        <div class="next-event-name">Next Stale User Removal</div>
+                        <div class="next-event-time" id="inlineNextRemoval">Calculating…</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+            <!-- Right: Leaderboard -->
+            <div class="panel leaderboard-panel">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; flex-wrap: wrap;">
+                    <h3 style="margin: 0;">🏆 Leaderboard</h3>
+                    <button class="icon-btn icon-btn-labeled" id="toggleExhaustedIconBtn" onclick="toggleExhausted()" title="Show retired players" aria-label="Show retired players" style="height: 32px; font-size: 12px; padding: 0 12px; min-width: auto;"><span class="icon-btn-icon">👥</span><span class="icon-btn-text">Show Retired</span></button>
+                </div>
+                <div class="leaderboard" id="leaderboard">
+                    <div style="text-align: center; color: var(--text-muted); padding: 20px;">
+                        <div class="spinner"></div>
+                        Loading from Blockchain - can take up to 90 secs - please wait ...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+<!-- Compact Funding & Support Section -->
+        <div class="funding-section">
+            <h3 class="funding-section-title">💡 Supporting This Educational Demonstration</h3>
+            <div class="funding-section-grid">
+                <div class="funding-section-text">
+                    <p><strong>GNP1 Stake Pool funds all transaction fees and reward payments</strong> as a free educational demonstration of Cardano's smart contract capabilities and oracle integration. <strong>No wallet connection is required</strong> - all fees are covered by our Admin wallet.</p>
+                    <p>Reward payments will continue as long as funds remain in the Admin wallet. While we may replenish the wallet periodically, if you find this educational project valuable and wish to help sustain it, you can donate ADA to support ongoing operations.</p>
+                    <p><strong style="color: var(--info-blue);">100% Transparency:</strong> All donations are used exclusively for player rewards and transaction fees. If desired, donors can request public recognition on this site.</p>
+                </div>
+                <div class="funding-section-aside">
+                    <div class="funding-wallet-box">
+                        <div class="funding-wallet-label">Admin Wallet Address</div>
+                        <div class="funding-wallet-address">addr1v9l0d2448cq5dmk3qudn35fd9d48dngvrlacs38wsxgqetgzhuxal</div>
+                    </div>
+                </div>
+            </div>
+            <div class="funding-footer-line">
+                Alternative support: Delegate to <a href="https://grahamsnumberplus1.com" target="_blank">GNP1 Stake Pool</a> · Questions? <span id="contactEmailDisplay">contact</span><script>(function(){var u='russell',d='grahamsnumberplus1.com',addr=u+'@'+d;var el=document.getElementById('contactEmailDisplay');if(el){el.innerHTML='<a href="mailto:'+addr+'">'+addr+'</a>';}})();</script>
+            </div>
+        </div>
+
+    </div>
+
+        <!-- Footer -->
+       <!-- Optional minimal footer -->
+    <div style="text-align: center; padding: 20px; color: var(--text-muted); font-size: 0.85em;">
+        © 2024 GrahamsNumberPlus1 Stake Pool
+    </div>
+
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+        let currentUser = {
+            code: null,
+            username: null,
+            address: null
+        };
+        
+        let canPredict = true;
+        let nextPredictionTime = null;
+        let showExhausted = false;
+        let currentLeaderboardData = [];
+        let currentOraclePrice = 0;
+        let previousOraclePrice = null;
+        let lastOracleDirection = null;  // 'up' / 'down' / null - persists until next change
+
+        // Restore last-known oracle state from previous browser session so movement
+        // indicator appears immediately on page load (before first poll arrives).
+        (function restorePersistedOracleState() {
+            try {
+                const storedPrice = parseFloat(localStorage.getItem('oraclePrice_last'));
+                const storedDir = localStorage.getItem('oraclePrice_dir');
+                if (!isNaN(storedPrice) && storedPrice > 0) {
+                    previousOraclePrice = storedPrice;
+                }
+                if (storedDir === 'up' || storedDir === 'down') {
+                    lastOracleDirection = storedDir;
+                }
+            } catch (e) {}
+        })();
+
+        // Pre-render the oracle card with the last-known state. Runs once DOM is ready.
+        function preRenderOracleCard() {
+            if (!previousOraclePrice || previousOraclePrice <= 0) return;
+            const priceEl = document.getElementById('oraclePrice');
+            if (!priceEl) return;
+            let arrow = '';
+            let color = 'var(--primary-gold)';
+            if (lastOracleDirection === 'up') {
+                arrow = ' <span style="font-size: 0.7em;">▲</span>';
+                color = 'var(--success-green)';
+            } else if (lastOracleDirection === 'down') {
+                arrow = ' <span style="font-size: 0.7em;">▼</span>';
+                color = 'var(--danger-red)';
+            }
+            priceEl.innerHTML = '$' + previousOraclePrice.toFixed(6) + arrow;
+            priceEl.style.color = color;
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', preRenderOracleCard);
+        } else {
+            preRenderOracleCard();
+        }
+        
+        window.onload = async function() {
+            currentUser.code = sessionStorage.getItem('oracle_code');
+            currentUser.username = sessionStorage.getItem('oracle_username');
+            currentUser.address = sessionStorage.getItem('oracle_address');
+            const isGuest = sessionStorage.getItem('oracle_guest_mode') === 'true';
+            
+            if (!currentUser.code || !currentUser.username || !currentUser.address) {
+                window.location.href = 'oracle-register.html';
+                return;
+            }
+            
+            if (isGuest) {
+                document.getElementById('welcomeMessage').textContent = '👁️ Guest Observer Mode';
+                disableGuestInteractions();
+                await loadGameState();
+                startCountdown();
+                return;
+            }
+            
+            try {
+                const response = await fetch('oracle-verify-session.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        code: currentUser.code,
+                        username: currentUser.username,
+                        address: currentUser.address
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (!data.valid) {
+                    alert('Invalid session. Please register again.');
+                    window.location.href = 'oracle-register.html';
+                    return;
+                }
+                
+                document.getElementById('welcomeMessage').textContent = 
+                    `Welcome, ${currentUser.username}!`;
+                
+                await loadGameState();
+                startCountdown();
+                
+            } catch (error) {
+                console.error('Session validation error:', error);
+                alert('Error validating session. Please try again.');
+                window.location.href = 'oracle-register.html';
+            }
+        };
+        
+        async function loadGameState() {
+            try {
+                const response = await fetch('oracle-get-state.php');
+                const data = await response.json();
+                
+              if (data.success) {
+                    const newPrice = data.oracle_price;
+                    const priceEl = document.getElementById('oraclePrice');
+
+                    // Update direction only when the oracle has genuinely changed
+                    if (previousOraclePrice !== null && newPrice !== previousOraclePrice) {
+                        lastOracleDirection = newPrice > previousOraclePrice ? 'up' : 'down';
+                    }
+                    previousOraclePrice = newPrice;
+                    currentOraclePrice = newPrice;
+
+                    // Persist to localStorage so the indicator survives page reloads
+                    try {
+                        localStorage.setItem('oraclePrice_last', String(newPrice));
+                        if (lastOracleDirection) {
+                            localStorage.setItem('oraclePrice_dir', lastOracleDirection);
+                        }
+                    } catch (e) {}
+
+                    // Choose colour + arrow from the persistent direction
+                    let arrow = '';
+                    let color = 'var(--primary-gold)';  // no observed change yet (first load)
+                    if (lastOracleDirection === 'up') {
+                        arrow = ' <span style="font-size: 0.7em;">▲</span>';
+                        color = 'var(--success-green)';
+                    } else if (lastOracleDirection === 'down') {
+                        arrow = ' <span style="font-size: 0.7em;">▼</span>';
+                        color = 'var(--danger-red)';
+                    }
+                    priceEl.innerHTML = '$' + newPrice.toFixed(6) + arrow;
+                    priceEl.style.color = color;
+                    
+                    if (data.oracle_timestamp) {
+                        const oracleTime = new Date(data.oracle_timestamp * 1000);
+                        const now = new Date();
+                        const diffMs = now - oracleTime;
+                        const diffMins = Math.floor(diffMs / 60000);
+                        
+                        let timeAgo = '';
+                        if (diffMins > 60) {
+                            const hours = Math.floor(diffMins / 60);
+                            timeAgo = `${hours}h ago`;
+                        } else {
+                            timeAgo = `${diffMins}m ago`;
+                        }
+                        
+                        document.getElementById('priceTimestamp').textContent = 
+                            `Updated ${timeAgo} - updates ~every 6 hours`;
+                    }
+                    
+                    // Update admin wallet balance
+                    if (data.admin_wallet_balance !== undefined) {
+                        document.getElementById('availableFunds').textContent = 
+                            data.admin_wallet_balance.toFixed(2) + ' ADA';
+                    } else {
+                        // Fallback: fetch admin wallet balance separately
+                        fetchAdminBalance();
+                    }
+                    
+                    const combinedLeaderboard = [...data.leaderboard];
+                    
+                    if (data.history && Array.isArray(data.history)) {
+                        data.history.forEach(histUser => {
+                            if (histUser.status === 'retired') {
+                                histUser.pending_removal = true;
+                            }
+                            combinedLeaderboard.push(histUser);
+                        });
+                    }
+
+                    // Compute unbanked points (potential points from active predictions) per player
+                    const activePreds = (data.predictions || []).filter(p => p.status === 'active');
+                    combinedLeaderboard.forEach(player => {
+                        const pred = activePreds.find(p => p.username === player.username);
+                        if (pred && currentOraclePrice > 0) {
+                            const result = calculatePotentialPoints(pred.price / 1000000, currentOraclePrice);
+                            player.unbanked_points = result.points;
+                        } else {
+                            player.unbanked_points = 0;
+                        }
+                    });
+                    
+                    currentLeaderboardData = combinedLeaderboard;
+                    displayLeaderboard(currentLeaderboardData);
+
+                    // Update All Time card with current user's lifetime stats
+                    updateAllTimeCard(combinedLeaderboard.find(p => p.username === currentUser.username));
+                    
+                    checkUserPrediction(data.predictions);
+                    
+                    checkRateLimit();
+                    updateRemovalWarning();
+                }
+            } catch (error) {
+                console.error('Error loading game state:', error);
+            }
+        }
+        
+        function toggleExhausted() {
+            showExhausted = !showExhausted;
+            const btn = document.getElementById('toggleExhaustedIconBtn');
+            if (btn) {
+                btn.classList.toggle('active', showExhausted);
+                btn.title = showExhausted ? 'Hide retired players' : 'Show retired players';
+                btn.setAttribute('aria-label', btn.title);
+                const textEl = btn.querySelector('.icon-btn-text');
+                if (textEl) textEl.textContent = showExhausted ? 'Hide Retired' : 'Show Retired';
+            }
+            displayLeaderboard(currentLeaderboardData);
+        }
+        
+        function displayLeaderboard(leaderboard) {
+            const leaderboardDiv = document.getElementById('leaderboard');
+
+            if (leaderboard.length === 0) {
+                leaderboardDiv.innerHTML = '<p style="text-align:center; color: var(--text-muted); padding: 20px;">No players yet</p>';
+                return;
+            }
+
+            leaderboard.sort((a, b) => {
+                if (a.username === currentUser.username) return -1;
+                if (b.username === currentUser.username) return 1;
+                return b.points - a.points;
+            });
+
+            const filteredLeaderboard = leaderboard.filter(player => {
+                const isExhausted = player.pending_removal === true;
+                return showExhausted ? true : !isExhausted;
+            });
+
+            if (filteredLeaderboard.length === 0) {
+                leaderboardDiv.innerHTML = '<p style="text-align:center; color: var(--text-muted); padding: 20px;">All players retired</p>';
+                return;
+            }
+
+            const formatShortDate = (ts) => {
+                if (!ts) return null;
+                const d = new Date(ts);
+                if (isNaN(d.getTime())) return null;
+                const day = d.getDate().toString().padStart(2, '0');
+                const month = d.toLocaleString('en-GB', { month: 'short' });
+                const hh = d.getHours().toString().padStart(2, '0');
+                const mm = d.getMinutes().toString().padStart(2, '0');
+                return `${day} ${month} · ${hh}:${mm}`;
+            };
+
+            const formatAda = (v) => {
+                const n = Number(v);
+                if (!Number.isFinite(n) || n === 0) return null;
+                return n.toFixed(n >= 100 ? 0 : 1) + ' ADA';
+            };
+
+            const formatPts = (v) => {
+                const n = Number(v);
+                if (!Number.isFinite(n) || n === 0) return null;
+                return n.toLocaleString();
+            };
+
+            leaderboardDiv.innerHTML = filteredLeaderboard.map(player => {
+                const isCurrentUser = player.username === currentUser.username;
+                const isExhausted = player.pending_removal === true;
+                const addr = player.address || '';
+                const truncatedAddress = addr.length > 20 ? addr.substring(0, 12) + '…' + addr.substring(addr.length - 8) : addr;
+                const banked = Number(player.points) || 0;
+                const unbanked = Number(player.unbanked_points) || 0;
+                // total_points_earned tracks lifetime TX2 awards; fall back to banked for legacy entries
+                const totalEarned = Math.max(Number(player.total_points_earned) || 0, banked);
+                const cashed = Math.max(0, totalEarned - banked);
+                const totalPoints = totalEarned; // banked + cashed (no unbanked)
+
+                const bankedStr = banked.toLocaleString();
+                const unbankedStr = unbanked.toLocaleString();
+                const cashedStr = cashed.toLocaleString();
+                const totalStr = totalPoints.toLocaleString();
+
+                const recentAda = formatAda(player.recent_payout) || '-';
+                const recentAdaDate = formatShortDate(player.last_payout_timestamp ? player.last_payout_timestamp * 1000 : player.last_payout) || '';
+                const totalAda = formatAda(player.ada_earned) || '-';
+
+                return `
+                    <div class="leaderboard-item ${isCurrentUser ? 'current-user' : ''} ${isExhausted ? 'exhausted' : ''}">
+                        <div class="leaderboard-item-name-row">
+                            <div class="leaderboard-item-name">
+                                ${player.username}${isCurrentUser ? '<span class="you-tag">(you)</span>' : ''}
+                            </div>
+                            <div class="leaderboard-item-address">${truncatedAddress}</div>
+                        </div>
+                        <div class="leaderboard-item-summary">
+                            <strong>${unbankedStr}</strong> <span class="term-with-tooltip" data-tooltip="Points your current prediction would earn if TX2 ran right now. Updates live as the oracle price moves. Becomes 'banked' after TX2.">unbanked</span> · <strong>${bankedStr}</strong> <span class="term-with-tooltip" data-tooltip="Points already awarded by past TX2 runs. Sitting on-chain in the ledger, waiting for TX3 to convert into ADA at a tier threshold (200, 1,000, 10,000, or 50,000).">banked</span> · <strong>${cashedStr}</strong> <span class="term-with-tooltip" data-tooltip="Points already exchanged for ADA via past TX3 payouts. No longer in your banked balance.">cashed</span> · <strong>${totalStr}</strong> <span class="term-with-tooltip" data-tooltip="Banked + cashed: points actually earned and ready to spend or already spent. Doesn't include unbanked (pending until TX2 runs).">total cashed and banked</span>
+                        </div>
+                        <div class="leaderboard-item-stats">
+                            <div class="leaderboard-stat">
+                                <div class="leaderboard-stat-label">Last ADA Paid</div>
+                                <div class="leaderboard-stat-value">${recentAda}</div>
+                                ${recentAdaDate ? `<div class="leaderboard-stat-sub">${recentAdaDate}</div>` : ''}
+                            </div>
+                            <div class="leaderboard-stat">
+                                <div class="leaderboard-stat-label">Total ADA Paid</div>
+                                <div class="leaderboard-stat-value">${totalAda}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function calculatePotentialPoints(predictionPrice, oraclePrice) {
+            // Both prices should be in USD (e.g., 0.67)
+            const diffUSD = Math.abs(predictionPrice - oraclePrice);
+            const diffMicro = Math.round(diffUSD * 1000000); // Convert to micro-units for comparison
+            
+            // Thresholds in micro-units (matching v86 validator)
+            if (diffMicro === 0) return { points: 50000, tier: 'Exact Match', color: '#FFD700' };
+            if (diffMicro <= 200) return { points: 10000, tier: 'Excellent', color: '#2ed573' };
+            if (diffMicro <= 1000) return { points: 1000, tier: 'Great', color: '#17c0eb' };
+            if (diffMicro <= 10000) return { points: 100, tier: 'Good', color: '#FFA500' };
+            if (diffMicro <= 100000) return { points: 50, tier: 'Okay', color: '#a8b3d0' };
+            return { points: 0, tier: 'Miss', color: '#ff4757' };
+        }
+        
+      function checkUserPrediction(predictions) {
+            const userPrediction = predictions.find(p => 
+                p.username === currentUser.username && p.status === 'active'
+            );
+
+            // Detect "recently submitted, awaiting blockchain confirmation" state.
+            // submitPrediction() sets window._recentlySubmittedAt; we honour it for up to 90s.
+            const recentSubmitMs = window._recentlySubmittedAt || 0;
+            const isWaitingForPrediction = recentSubmitMs && (Date.now() - recentSubmitMs < 90000) && !userPrediction;
+
+            if (userPrediction) {
+                // Clear the just-submitted marker now that we can see the prediction
+                const statusElClear = document.getElementById("predictionStatus");
+                if (statusElClear) statusElClear.innerHTML = "";
+                window._recentlySubmittedAt = 0;
+
+                // Sync timestamp into localStorage so updateUnifiedCountdown picks it up
+                // even after logout/login on the same browser (or a fresh browser session).
+                if (userPrediction.timestamp) {
+                    try {
+                        localStorage.setItem('lastPrediction_' + currentUser.username, String(userPrediction.timestamp));
+                    } catch (e) {}
+                }
+                const txHash = userPrediction.tx_hash || 'pending';
+                const txLink = txHash !== 'pending' 
+                    ? `<a href="https://cardanoscan.io/transaction/${txHash}" target="_blank" style="color:var(--info-blue); text-decoration:underline;">View TX ↗</a>`
+                    : 'Processing...';
+                
+                const submittedTime = new Date(userPrediction.timestamp);
+                const maturityTime = new Date(submittedTime.getTime() + (24 * 60 * 60 * 1000));
+                
+               // Find next TX2 run time (0:15, 6:15, 12:15, 18:15 UTC)
+		const tx2Hours = [0, 6, 12, 18];
+		const nextAwardTime = new Date(maturityTime);
+
+		// Find the next TX2 time after maturity
+		let foundNextTX2 = false;
+		for (let i = 0; i < tx2Hours.length; i++) {
+		    const checkTime = new Date(maturityTime);
+		    checkTime.setUTCHours(tx2Hours[i], 15, 0, 0);
+		    
+		    if (checkTime > maturityTime) {
+			nextAwardTime.setUTCHours(tx2Hours[i], 15, 0, 0);
+			foundNextTX2 = true;
+			break;
+		    }
+		}
+
+		// If no TX2 found today, use first TX2 tomorrow (0:15 AM)
+		if (!foundNextTX2) {
+		    nextAwardTime.setUTCDate(nextAwardTime.getUTCDate() + 1);
+		    nextAwardTime.setUTCHours(0, 15, 0, 0);
+		}
+                
+                const now = new Date();
+                const isMature = now >= maturityTime;
+                
+                // Calculate accuracy indicator
+                const predictedPrice = userPrediction.price / 1000000;
+                const diffUSD = predictedPrice - currentOraclePrice;
+                const absDiffUSD = Math.abs(diffUSD);
+                const diffSign = diffUSD >= 0 ? '+' : '−';
+                const potentialResult = calculatePotentialPoints(predictedPrice, currentOraclePrice);
+
+              // Calculate potential ADA payout
+		// Get user stats from leaderboard
+		const userStats = currentLeaderboardData.find(p => p.username === currentUser.username);
+
+		// Calculate potential ADA payout
+		const currentPoints = userStats ? (userStats.points || 0) : 0;
+		const totalPointsAfterAward = currentPoints + potentialResult.points;
+		let adaPayoutInfo = '';
+
+		if (totalPointsAfterAward >= 200) {
+		    // Calculate next TX3 payout time (days 1,4,7,10,13,16,19,22,25,28 at 6:25 AM UTC)
+		    const tx3Days = [1,4,7,10,13,16,19,22,25,28];
+		    const nextPayoutTime = new Date(nextAwardTime);
+		    nextPayoutTime.setUTCHours(6, 25, 0, 0);
+		    
+		    // If the 06:25 fire window on the award day has already passed, start checking from next day
+		    if (nextPayoutTime <= nextAwardTime) {
+			nextPayoutTime.setUTCDate(nextPayoutTime.getUTCDate() + 1);
+		    }
+		    
+		    // Find next TX3 day
+		    while (!tx3Days.includes(nextPayoutTime.getUTCDate())) {
+			nextPayoutTime.setUTCDate(nextPayoutTime.getUTCDate() + 1);
+		    }
+		    
+		    adaPayoutInfo = `<p style="margin-bottom:8px;"><strong>ADA paid:</strong> ${nextPayoutTime.toLocaleString('en-US', { timeZone: 'UTC', hour12: false })} UTC</p>`;
+		} else {
+		    adaPayoutInfo = `<p style="margin-bottom:8px;"><strong>ADA paid:</strong> <span style="color: var(--text-muted);">Nil ADA earned (need 200+ points)</span></p>`;
+		}
+
+		const submittedAgo = (function() {
+			const ms = Date.now() - submittedTime.getTime();
+			const h = Math.floor(ms / 3600000);
+			const m = Math.floor((ms % 3600000) / 60000);
+			if (h >= 24) return `${Math.floor(h/24)}d ${h%24}h ago`;
+			if (h >= 1) return `${h}h ${m}m ago`;
+			return `${m}m ago`;
+		})();
+
+		const diffAbsFormatted = absDiffUSD.toFixed(6);
+		const overUnder = diffUSD >= 0 ? 'over' : 'under';
+		const tierColor = potentialResult.color;
+
+		const submittedDate = submittedTime.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
+		// Update Your Prediction card
+		document.getElementById('cardPredictionValue').textContent = '$' + predictedPrice.toFixed(6);
+		document.getElementById('cardPredictionSub').textContent = submittedAgo + ' (' + submittedDate + ')';
+
+		// Update Current Difference card (signed, coloured by tier)
+		const diffEl = document.getElementById('cardDiffValue');
+		diffEl.textContent = diffSign + '$' + absDiffUSD.toFixed(6);
+		diffEl.style.color = tierColor;
+		document.getElementById('cardDiffSub').textContent = overUnder + ' oracle ($' + currentOraclePrice.toFixed(6) + ')';
+
+		// Update Potential Points card (coloured by tier)
+		const pointsEl = document.getElementById('cardPointsValue');
+		pointsEl.textContent = potentialResult.points.toLocaleString();
+		pointsEl.style.color = tierColor;
+		const pointsSubEl = document.getElementById('cardPointsSub');
+		pointsSubEl.textContent = 'Tier ' + potentialResult.tier + ' · updates live';
+		pointsSubEl.style.color = tierColor;
+
+		// Update Points Credited In card (countdown + local time)
+		const credValEl = document.getElementById('cardCreditedValue');
+		const credSubEl = document.getElementById('cardCreditedSub');
+		const msUntilAward = nextAwardTime.getTime() - Date.now();
+		if (msUntilAward > 0) {
+		    const h = Math.floor(msUntilAward / 3600000);
+		    const m = Math.floor((msUntilAward % 3600000) / 60000);
+		    credValEl.textContent = h > 0 ? `${h}h ${m}m` : `${m}m`;
+		    credValEl.style.color = '';
+		} else {
+		    credValEl.textContent = 'Very soon';
+		    credValEl.style.color = 'var(--success-green)';
+		}
+		const credDateLabel = nextAwardTime.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+		const credTimeLabel = nextAwardTime.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+		let credTzName = '';
+		try {
+		    const parts = nextAwardTime.toLocaleTimeString('en-GB', { timeZoneName: 'short' }).split(' ');
+		    credTzName = parts[parts.length - 1] || '';
+		} catch (e) {}
+		credSubEl.textContent = `${credDateLabel} · ${credTimeLabel}${credTzName ? ' ' + credTzName : ''}`;
+
+		// Show active TX line
+		const txDiv = document.getElementById('activePredictionTx');
+		const txHashDiv = document.getElementById('activePredictionTxHash');
+		const txLinkDiv = document.getElementById('activePredictionTxLink');
+		if (txHash !== 'pending') {
+		    txHashDiv.textContent = txHash.substring(0, 10) + '…' + txHash.substring(txHash.length - 6);
+		    txLinkDiv.innerHTML = '<a href="https://cardanoscan.io/transaction/' + txHash + '" target="_blank">view on cardanoscan ↗</a>';
+		} else {
+		    txHashDiv.textContent = 'pending';
+		    txLinkDiv.innerHTML = '';
+		}
+		txDiv.style.display = 'block';
+            } else if (isWaitingForPrediction) {
+                // Just submitted, blockchain not yet synced - reset cards to a syncing state
+                resetPredictionCards('Syncing to blockchain…');
+                const statusEl = document.getElementById('predictionStatus');
+                if (statusEl) {
+                    statusEl.innerHTML = `
+                        <div style="background: rgba(23, 192, 235, 0.1); border: 1px solid var(--info-blue); border-radius: 8px; padding: 10px; margin: 10px 0; font-size: 0.9em; color: var(--info-blue);">
+                            <span class="spinner" style="display:inline-block; vertical-align:middle; margin-right:8px;"></span>
+                            Syncing prediction to blockchain - this may take around 2 minutes
+                        </div>
+                    `;
+                }
+                setTimeout(() => loadGameState(), 3000);
+            } else {
+                // No active prediction (and not in just-submitted state) - reset cards
+                resetPredictionCards();
+            }
+        }
+
+        // Update the All Time focus card with user's lifetime stats.
+        // Always reflects current state regardless of whether there's an active prediction.
+        function updateAllTimeCard(userStats) {
+            const ptsEl = document.getElementById('cardAllTimePoints');
+            const adaEl = document.getElementById('cardAllTimeAda');
+            if (!userStats) {
+                if (ptsEl) ptsEl.textContent = '-';
+                if (adaEl) adaEl.textContent = '-';
+                return;
+            }
+            const pts = Number(userStats.total_points_earned) || Number(userStats.points) || 0;
+            const ada = Number(userStats.ada_earned) || 0;
+            if (ptsEl) ptsEl.textContent = pts.toLocaleString();
+            if (adaEl) adaEl.textContent = ada > 0 ? ada.toFixed(ada >= 100 ? 0 : 1) : '0';
+        }
+
+        // Reset Your Prediction / Diff / Potential Points cards to their no-prediction state.
+        // Optional placeholder text overrides the default "No prediction yet".
+        function resetPredictionCards(subText) {
+            const placeholder = subText || 'No prediction yet';
+
+            const predV = document.getElementById('cardPredictionValue');
+            const predS = document.getElementById('cardPredictionSub');
+            if (predV) { predV.textContent = '-'; predV.style.color = ''; }
+            if (predS) { predS.textContent = placeholder; }
+
+            const diffV = document.getElementById('cardDiffValue');
+            const diffS = document.getElementById('cardDiffSub');
+            if (diffV) { diffV.textContent = '-'; diffV.style.color = ''; }
+            if (diffS) { diffS.textContent = subText ? '-' : 'Make a prediction'; }
+
+            const ptsV = document.getElementById('cardPointsValue');
+            const ptsS = document.getElementById('cardPointsSub');
+            if (ptsV) { ptsV.textContent = '-'; ptsV.style.color = ''; }
+            if (ptsS) { ptsS.textContent = 'at next payout'; ptsS.style.color = ''; }
+
+            const credV = document.getElementById('cardCreditedValue');
+            const credS = document.getElementById('cardCreditedSub');
+            if (credV) { credV.textContent = '-'; credV.style.color = ''; }
+            if (credS) { credS.textContent = subText ? '-' : 'Make a prediction'; }
+
+            const txDiv = document.getElementById('activePredictionTx');
+            if (txDiv) txDiv.style.display = 'none';
+        }
+        
+        // Build the prediction usage badge HTML: text + colour-coded dot indicator.
+        // Greens (remaining) appear first, reds (used) appear after - matches read order in the badge text.
+        function renderUsageBadge(used, max) {
+            const left = max - used;
+            const text = used >= max
+                ? `All ${max} predictions used`
+                : `${used} used · ${left} predictions left`;
+            let dots = '';
+            for (let i = 0; i < max; i++) {
+                dots += i < left
+                    ? '<span class="usage-dot"></span>'
+                    : '<span class="usage-dot used"></span>';
+            }
+            return `<span class="usage-text">${text}</span><span class="usage-dots">${dots}</span>`;
+        }
+        
+        function checkRateLimit() {
+            const lastPrediction = localStorage.getItem('lastPrediction_' + currentUser.username);
+            
+            const userStats = currentLeaderboardData.find(p => p.username === currentUser.username);
+            const predictionsUsed = userStats ? (userStats.predictions_used || 0) : 0;
+            const maxPredictions = userStats ? (userStats.max_predictions || 8) : 8;
+            
+            if (predictionsUsed >= maxPredictions) {
+                canPredict = false;
+                nextPredictionTime = null;
+                document.getElementById('submitBtn').disabled = true;
+                document.getElementById('submitBtn').textContent = 'All Predictions Used';
+                const badge = document.getElementById('predictionUsage');
+                badge.innerHTML = renderUsageBadge(predictionsUsed, maxPredictions);
+                badge.classList.add('exhausted');
+                return;
+            }
+
+            const left = maxPredictions - predictionsUsed;
+            const badge = document.getElementById('predictionUsage');
+            badge.innerHTML = renderUsageBadge(predictionsUsed, maxPredictions);
+            badge.classList.remove('exhausted');
+            
+            if (lastPrediction) {
+                const lastTime = parseInt(lastPrediction);
+                const now = Date.now();
+                const waitTime = 24 * 60 * 60 * 1000;
+                const localCooldownEnds = lastTime + waitTime;
+
+                // Match the hourglass calculation: real next-allowed = first TX2 fire (0:15/6:15/12:15/18:15 UTC)
+                // at or after the 24h cooldown. Predictions submitted before this would replace the
+                // pending prediction before TX2 has a chance to score it.
+                const tx2Hours = [0, 6, 12, 18];
+                let realNextAllowed = localCooldownEnds;
+                const cd = new Date(localCooldownEnds);
+                outer: for (let dayOffset = 0; dayOffset < 2; dayOffset++) {
+                    for (const h of tx2Hours) {
+                        const candidate = new Date(cd);
+                        candidate.setUTCDate(candidate.getUTCDate() + dayOffset);
+                        candidate.setUTCHours(h, 15, 0, 0);
+                        if (candidate.getTime() > localCooldownEnds) {
+                            realNextAllowed = candidate.getTime();
+                            break outer;
+                        }
+                    }
+                }
+
+                if (now < realNextAllowed) {
+                    canPredict = false;
+                    nextPredictionTime = realNextAllowed;
+                    document.getElementById('submitBtn').disabled = true;
+                } else {
+                    canPredict = true;
+                    nextPredictionTime = null;
+                    document.getElementById('submitBtn').disabled = false;
+                }
+            }
+        }
+        
+        function startCountdown() {
+            setInterval(() => {
+                updateUnifiedCountdown();
+                updateRemovalWarning();
+            }, 1000);
+        }
+        
+                function progressClassForPct(pct) {
+            // Returns CSS class based on how close to the end the progress is
+            // pct is 0-100, where 100 = at the end
+            if (pct >= 99.65) return 'flashing'; // within ~5 min of a 24h total
+            if (pct >= 80) return 'danger';
+            if (pct >= 50) return 'warning';
+            return '';
+        }
+        function updateCreditedProgressBar() {
+            const progressEl = document.getElementById('cardCreditedProgress');
+            if (!progressEl) return;
+            let lastPredTs = parseInt(localStorage.getItem('lastPrediction_' + (currentUser?.username || ''))) || 0;
+            // Normalize seconds → milliseconds (server may store unix seconds)
+            if (lastPredTs > 0 && lastPredTs < 4102444800) {
+                lastPredTs *= 1000;
+            }
+            if (!lastPredTs) {
+                progressEl.style.width = '0%';
+                progressEl.className = 'card-progress-bar-fill';
+                return;
+            }
+            const total = 24 * 60 * 60 * 1000;
+            const elapsed = Date.now() - lastPredTs;
+            const pct = Math.max(0, Math.min(100, (elapsed / total) * 100));
+            progressEl.style.width = pct.toFixed(1) + '%';
+            const cls = progressClassForPct(pct);
+            progressEl.className = 'card-progress-bar-fill' + (cls ? ' ' + cls : '');
+        }
+        // Renders an elegant animated hourglass: gradient sand, curved surface dip,
+        // cone-shaped bottom pile, wooden frame caps, glass highlights, falling grains.
+        // state: 'waiting' (draining) | 'ready' (flipping/full) | 'urgent' (red)
+        // pct: 0-100 percentage elapsed (100 = sand fully drained = ready)
+        function renderHourglass({ state, pct, topLabel, timeText, subText }) {
+            const p = Math.max(0, Math.min(100, pct || 0)) / 100;
+            // Chamber geometry: glass top y=18, pinch y=75, glass bottom y=132
+            // Top sand surface descends from y=18 (full) toward y=75 (empty)
+            const topSurfaceY = 18 + 57 * p;
+            const topDip = (1 - p) * 4;  // surface depression at center (sand drains in middle)
+            // Bottom pile peak rises from y=132 (empty) toward y=18 (full)
+            const pilePeakY = 132 - 57 * p;
+            const showStream = state === 'waiting' && p > 0.001 && p < 0.999;
+            const animClass = state === 'ready' ? ' ready-anim' : '';
+            // Color choice for sand based on state
+            const sandColor1 = state === 'urgent' ? '#ff7a8a' : '#ffd76b';
+            const sandColor2 = state === 'urgent' ? '#d04050' : '#c8941c';
+            // Frame color - emerald green by default (contrasts with both gold sand
+            // and the dark page background); urgent state keeps red frame
+            const frameColor1 = state === 'urgent' ? '#a04050' : '#34d399';
+            const frameColor2 = state === 'urgent' ? '#601020' : '#0c6e4e';
+            // Halo color matches state
+            const haloColor = state === 'urgent' ? 'rgba(255, 71, 87, 0.35)'
+                            : state === 'ready' ? 'rgba(46, 213, 115, 0.35)'
+                            : 'rgba(255, 215, 0, 0.32)';
+
+            return `
+                <div class="hourglass-callout ${state}">
+                    <div class="hourglass-label">${topLabel}</div>
+                    <svg viewBox="0 0 100 150" class="hourglass-svg${animClass}" preserveAspectRatio="xMidYMid meet">
+                        <defs>
+                            <linearGradient id="hgFrame" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="${frameColor1}" />
+                                <stop offset="50%" stop-color="${frameColor2}" />
+                                <stop offset="100%" stop-color="${frameColor1}" />
+                            </linearGradient>
+                            <linearGradient id="hgSand" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="${sandColor1}" />
+                                <stop offset="100%" stop-color="${sandColor2}" />
+                            </linearGradient>
+                            <radialGradient id="hgHalo" cx="50%" cy="50%" r="55%">
+                                <stop offset="0%" stop-color="${haloColor}" />
+                                <stop offset="60%" stop-color="${haloColor.replace('0.35', '0.1').replace('0.32', '0.08')}" />
+                                <stop offset="100%" stop-color="rgba(0,0,0,0)" />
+                            </radialGradient>
+                            <linearGradient id="hgGlass" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="rgba(255,255,255,0.18)" />
+                                <stop offset="20%" stop-color="rgba(255,255,255,0.03)" />
+                                <stop offset="100%" stop-color="rgba(255,255,255,0.02)" />
+                            </linearGradient>
+                            <!-- Chamber clip paths -->
+                            <clipPath id="hgTopClip"><polygon points="16,18 84,18 50,75" /></clipPath>
+                            <clipPath id="hgBotClip"><polygon points="50,75 16,132 84,132" /></clipPath>
+                        </defs>
+
+                        <!-- Ambient pulsing halo behind the glass -->
+                        <ellipse class="hourglass-halo" cx="50" cy="75" rx="48" ry="62" fill="url(#hgHalo)" />
+
+                        <!-- Glass body fill (very subtle gold tint) -->
+                        <polygon points="16,18 84,18 50,75 84,132 16,132 50,75"
+                                 fill="rgba(255,215,0,0.04)"
+                                 stroke="rgba(255,255,255,0.06)"
+                                 stroke-width="0.5" />
+
+                        <!-- Top sand (with curved dip surface) -->
+                        <g clip-path="url(#hgTopClip)">
+                            <path d="M -10 ${topSurfaceY.toFixed(2)} Q 50 ${(topSurfaceY + topDip).toFixed(2)} 110 ${topSurfaceY.toFixed(2)} L 110 78 L -10 78 Z"
+                                  fill="url(#hgSand)" />
+                            <!-- Subtle highlight on top of sand surface -->
+                            <path d="M -10 ${topSurfaceY.toFixed(2)} Q 50 ${(topSurfaceY + topDip).toFixed(2)} 110 ${topSurfaceY.toFixed(2)}"
+                                  fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="0.6" />
+                        </g>
+
+                        <!-- Bottom sand (cone-shaped pile, grows up) -->
+                        <g clip-path="url(#hgBotClip)">
+                            <path d="M -10 132 L 50 ${pilePeakY.toFixed(2)} L 110 132 Z"
+                                  fill="url(#hgSand)" />
+                            <!-- Highlight on the pile slope -->
+                            <line x1="50" y1="${pilePeakY.toFixed(2)}" x2="84" y2="132"
+                                  stroke="rgba(255,255,255,0.2)" stroke-width="0.6" />
+                        </g>
+
+                        <!-- Glass outline (drawn over sand for clean edges) -->
+                        <polygon points="16,18 84,18 50,75 84,132 16,132 50,75"
+                                 fill="none"
+                                 stroke="url(#hgFrame)"
+                                 stroke-width="1.5"
+                                 stroke-linejoin="round" />
+
+                        <!-- Glass highlight (left side reflection) -->
+                        <path d="M 22 22 L 47 72 M 47 78 L 22 128"
+                              fill="none"
+                              stroke="rgba(255,255,255,0.22)"
+                              stroke-width="0.9"
+                              stroke-linecap="round" />
+
+                        <!-- Falling stream + grain particles (only mid-drain) -->
+                        <!-- Stream extends from pinch down to top of pile; shortens as pile grows -->
+                        ${showStream ? (() => {
+                            const streamY1 = 76;
+                            const streamY2 = Math.max(streamY1 + 4, pilePeakY - 1);
+                            // Duration proportional to length so grains fall at consistent visual speed
+                            const fallDur = Math.max(0.35, (streamY2 - streamY1) * 0.012).toFixed(2);
+                            return `
+                                <line class="hourglass-stream" x1="50" y1="${streamY1}" x2="50" y2="${streamY2.toFixed(1)}"
+                                      stroke="${sandColor2}" stroke-width="1.6"
+                                      stroke-linecap="round" stroke-dasharray="3 1" />
+                                <circle cx="50" r="0.9" fill="${sandColor1}">
+                                    <animate attributeName="cy" from="${streamY1}" to="${streamY2.toFixed(1)}"
+                                             dur="${fallDur}s" begin="0s" repeatCount="indefinite" />
+                                    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.85;1"
+                                             dur="${fallDur}s" begin="0s" repeatCount="indefinite" />
+                                </circle>
+                                <circle cx="49.7" r="0.7" fill="${sandColor2}">
+                                    <animate attributeName="cy" from="${streamY1}" to="${streamY2.toFixed(1)}"
+                                             dur="${fallDur}s" begin="${(parseFloat(fallDur)/3).toFixed(2)}s" repeatCount="indefinite" />
+                                    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.85;1"
+                                             dur="${fallDur}s" begin="${(parseFloat(fallDur)/3).toFixed(2)}s" repeatCount="indefinite" />
+                                </circle>
+                                <circle cx="50.3" r="0.7" fill="${sandColor1}">
+                                    <animate attributeName="cy" from="${streamY1}" to="${streamY2.toFixed(1)}"
+                                             dur="${fallDur}s" begin="${(2*parseFloat(fallDur)/3).toFixed(2)}s" repeatCount="indefinite" />
+                                    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.85;1"
+                                             dur="${fallDur}s" begin="${(2*parseFloat(fallDur)/3).toFixed(2)}s" repeatCount="indefinite" />
+                                </circle>
+                            `;
+                        })() : ''}
+
+                        <!-- Wooden frame caps (top + bottom) -->
+                        <rect x="4" y="10" width="92" height="10" rx="2.5"
+                              fill="url(#hgFrame)" stroke="${frameColor2}" stroke-width="0.6" />
+                        <rect x="4" y="10" width="92" height="2.5" rx="2.5"
+                              fill="rgba(255,255,255,0.22)" />
+                        <rect x="4" y="130" width="92" height="10" rx="2.5"
+                              fill="url(#hgFrame)" stroke="${frameColor2}" stroke-width="0.6" />
+                        <rect x="4" y="130" width="92" height="2.5" rx="2.5"
+                              fill="rgba(255,255,255,0.22)" />
+                    </svg>
+                    <div class="hourglass-time-remaining">${timeText}</div>
+                    <div class="hourglass-sub">${subText}</div>
+                </div>
+            `;
+        }
+
+        function updateUnifiedCountdown() {
+            updateCreditedProgressBar();
+            const countdownDiv = document.getElementById('unifiedCountdown');
+            const userStats = currentLeaderboardData.find(p => p.username === currentUser.username);
+            const predictionsUsed = userStats ? (userStats.predictions_used || 0) : 0;
+            const maxPredictions = userStats ? (userStats.max_predictions || 5) : 5;
+
+            // All predictions exhausted
+            if (predictionsUsed >= maxPredictions) {
+                countdownDiv.innerHTML = renderHourglass({
+                    state: 'urgent',
+                    pct: 100,
+                    topLabel: '🔴 All predictions used',
+                    timeText: 'No more predictions',
+                    subText: 'Wait for the next code from the admin'
+                });
+                return;
+            }
+
+            const lastPrediction = localStorage.getItem('lastPrediction_' + currentUser.username);
+            const registeredAt = sessionStorage.getItem('oracle_registered_at');
+            const now = Date.now();
+            const threshold24h = 24 * 60 * 60 * 1000;
+
+            // Helper: find next TX2 cron time (0:15, 6:15, 12:15, 18:15 UTC) on or after a given timestamp
+            const nextTx2After = (afterMs) => {
+                const tx2Hours = [0, 6, 12, 18];
+                const afterDate = new Date(afterMs);
+                for (let dayOffset = 0; dayOffset < 2; dayOffset++) {
+                    for (const h of tx2Hours) {
+                        const candidate = new Date(afterDate);
+                        candidate.setUTCDate(candidate.getUTCDate() + dayOffset);
+                        candidate.setUTCHours(h, 15, 0, 0);
+                        if (candidate.getTime() > afterMs) return candidate;
+                    }
+                }
+                return null;
+            };
+
+            // Helper: format a Date in user's local timezone as "Fri 16 May · 05:15 BST"
+            const formatLocalDateTime = (date) => {
+                const dateLabel = date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+                const timeLabel = date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+                let tzName = '';
+                try {
+                    const parts = date.toLocaleTimeString('en-GB', { timeZoneName: 'short' }).split(' ');
+                    tzName = parts[parts.length - 1] || '';
+                } catch (e) {}
+                return `${dateLabel} · ${timeLabel}${tzName ? ' ' + tzName : ''}`;
+            };
+
+            // Helper: format duration in h/m/s
+            const formatDuration = (ms) => {
+                if (ms <= 0) return '0h 0m';
+                const h = Math.floor(ms / 3600000);
+                const m = Math.floor((ms % 3600000) / 60000);
+                const s = Math.floor((ms % 60000) / 1000);
+                if (h >= 1) return `${h}h ${m}m`;
+                if (m >= 1) return `${m}m ${s}s`;
+                return `${s}s`;
+            };
+
+            if (lastPrediction) {
+                const lastTime = parseInt(lastPrediction);
+                const timeSinceLast = now - lastTime;
+                const localCooldownEnds = lastTime + threshold24h;
+                const nextTx2 = nextTx2After(localCooldownEnds);
+                const realNextAllowed = nextTx2 ? Math.max(nextTx2.getTime(), localCooldownEnds) : localCooldownEnds;
+
+                if (now < realNextAllowed) {
+                    const remaining = realNextAllowed - now;
+                    const localStr = nextTx2 ? formatLocalDateTime(new Date(realNextAllowed)) : '';
+                    // Total cooldown = actual time from prediction to "next allowed" (up to 30h)
+                    const cooldownTotal = realNextAllowed - lastTime;
+                    const cooldownElapsed = now - lastTime;
+                    const cooldownPct = Math.max(0, Math.min(100, (cooldownElapsed / cooldownTotal) * 100));
+                    const cooldownCls = progressClassForPct(cooldownPct);
+                    countdownDiv.innerHTML = renderHourglass({
+                        state: 'waiting',
+                        pct: cooldownPct,
+                        topLabel: '⏳ Next prediction allowed',
+                        timeText: 'in ' + formatDuration(remaining),
+                        subText: localStr
+                    });
+                } else {
+                    // Ready to predict - show deregister warning if approaching cleanup
+                    const deregisterDeadline = lastTime + threshold24h + threshold24h;
+                    const remaining = deregisterDeadline - now;
+                    if (remaining > 0) {
+                        const urgent = remaining < (6 * 3600000);
+                        countdownDiv.innerHTML = renderHourglass({
+                            state: urgent ? 'urgent' : 'ready',
+                            pct: 100,
+                            topLabel: '✅ Ready to predict',
+                            timeText: 'Submit now',
+                            subText: 'Predict within ' + formatDuration(remaining) + ' to avoid deregistration'
+                        });
+                    } else {
+                        countdownDiv.innerHTML = renderHourglass({
+                            state: 'urgent',
+                            pct: 100,
+                            topLabel: '🔴 Prediction deadline passed',
+                            timeText: 'Predict now',
+                            subText: 'You will be deregistered at the next inactive-user cleanup if you don\'t predict soon'
+                        });
+                    }
+                }
+            } else if (registeredAt && userStats && userStats.predictions_used === 0) {
+                const regTime = parseInt(registeredAt);
+                const deadlineTime = regTime + threshold24h;
+                const remaining = deadlineTime - now;
+
+                if (remaining > 0) {
+                    const urgent = remaining < (6 * 3600000);
+                    countdownDiv.innerHTML = renderHourglass({
+                        state: urgent ? 'urgent' : 'ready',
+                        pct: 100,
+                        topLabel: '✅ Ready for first prediction',
+                        timeText: 'Submit anytime',
+                        subText: 'Predict within ' + formatDuration(remaining) + ' to avoid deregistration'
+                    });
+                } else {
+                    countdownDiv.innerHTML = renderHourglass({
+                        state: 'urgent',
+                        pct: 100,
+                        topLabel: '🔴 First prediction deadline passed',
+                        timeText: 'Predict now',
+                        subText: 'You will be deregistered at the next inactive-user cleanup if you don\'t predict soon'
+                    });
+                }
+            } else {
+                let lastPredTs = parseInt(localStorage.getItem('lastPrediction_' + currentUser.username)) || 0;
+                // Handle both seconds (Unix epoch) and milliseconds (Date.now()).
+                // Anything before year 2100 (in ms) is sub-4-billion, so timestamps
+                // below ~4.1e9 must be seconds - convert to ms.
+                if (lastPredTs > 0 && lastPredTs < 4102444800) {
+                    lastPredTs *= 1000;
+                }
+                const inProgTotal = 24 * 60 * 60 * 1000;
+                const inProgElapsed = lastPredTs ? (Date.now() - lastPredTs) : 0;
+                const inProgPct = Math.max(0, Math.min(100, (inProgElapsed / inProgTotal) * 100));
+                const inProgCls = progressClassForPct(inProgPct);
+                countdownDiv.innerHTML = renderHourglass({
+                    state: 'waiting',
+                    pct: inProgPct,
+                    topLabel: '⏳ Prediction in progress',
+                    timeText: 'Awaiting event',
+                    subText: 'Awaiting points award or new prediction window'
+                });
+            }
+        }
+        
+        
+   function updateRemovalWarning() {
+	    const warningDiv = document.getElementById('removalWarning');
+	    const countdownDiv = document.getElementById('removalCountdown');
+	    
+	    if (!warningDiv || !countdownDiv) return;
+	    
+	    const userStats = currentLeaderboardData.find(p => p.username === currentUser.username);
+	    if (!userStats) {
+		warningDiv.style.display = 'none';
+		return;
+	    }
+	    
+	    // CRITICAL: Check if user has active prediction.
+	    // Detected from the focus card state: cardPredictionValue is "-" when no prediction.
+	    const cardVal = document.getElementById('cardPredictionValue');
+	    const hasActivePrediction = cardVal && cardVal.textContent && cardVal.textContent !== '-' && cardVal.textContent.trim() !== '';
+	    
+	    // If user has active prediction, they're protected from removal
+	    if (hasActivePrediction) {
+		warningDiv.style.display = 'none';
+		return;
+	    }
+	    
+	    // Find most recent activity timestamp
+	    let lastActivityTime = 0;
+	    
+	    if (userStats.last_points_award) {
+		lastActivityTime = Math.max(lastActivityTime, userStats.last_points_award);
+	    }
+	    
+	    if (userStats.last_payout_timestamp) {
+		lastActivityTime = Math.max(lastActivityTime, userStats.last_payout_timestamp);
+	    }
+	    
+	    const registrationsFile = sessionStorage.getItem('oracle_registered_at');
+	    if (registrationsFile) {
+		const regTime = parseInt(registrationsFile);
+		lastActivityTime = Math.max(lastActivityTime, Math.floor(regTime / 1000));
+	    }
+	    
+	    if (lastActivityTime === 0) {
+		warningDiv.style.display = 'none';
+		return;
+	    }
+	    
+	    // Calculate when user becomes eligible for removal (24 hours after last activity)
+	    const nowSeconds = Math.floor(Date.now() / 1000);
+	    const timeSinceActivity = nowSeconds - lastActivityTime;
+	    const inactiveThreshold = 24 * 60 * 60; // 24 hours in seconds
+	    
+	    // If user is not yet inactive (< 24 hours), don't show warning
+	    if (timeSinceActivity < inactiveThreshold) {
+		warningDiv.style.display = 'none';
+		return;
+	    }
+	    
+	    // User is inactive - calculate next TX4 run time
+	    const eligibleForRemovalTime = lastActivityTime + inactiveThreshold;
+	    const eligibleDate = new Date(eligibleForRemovalTime * 1000);
+	    
+	    // Find next TX4 run day (1,4,7,10,13,16,19,22,25,28 at 6:35 AM UTC)
+	    const tx4Days = [1,4,7,10,13,16,19,22,25,28];
+	    let nextTX4 = new Date(eligibleDate);
+	    nextTX4.setUTCHours(6, 35, 0, 0);
+	    
+	    // If the 06:35 fire window on the eligible day has already passed, start checking from next day
+	    if (nextTX4 <= eligibleDate) {
+		nextTX4.setUTCDate(nextTX4.getUTCDate() + 1);
+	    }
+	    
+	    // Find the next TX4 day
+	    while (!tx4Days.includes(nextTX4.getUTCDate())) {
+		nextTX4.setUTCDate(nextTX4.getUTCDate() + 1);
+	    }
+	    
+	    const now = Date.now();
+	    const timeUntilRemoval = nextTX4.getTime() - now;
+	    
+	    // If TX4 has already passed, hide warning
+	    if (timeUntilRemoval < 0) {
+		warningDiv.style.display = 'none';
+		return;
+	    }
+	    
+	    // Show warning if within 72 hours of removal
+	    if (timeUntilRemoval < 72 * 60 * 60 * 1000) {
+		warningDiv.style.display = 'block';
+		
+		const hours = Math.floor(timeUntilRemoval / 3600000);
+		const minutes = Math.floor((timeUntilRemoval % 3600000) / 60000);
+		const seconds = Math.floor((timeUntilRemoval % 60000) / 1000);
+		
+		if (hours > 24) {
+		    countdownDiv.textContent = `${hours}h until possible removal`;
+		} else if (hours > 0) {
+		    countdownDiv.textContent = `${hours}h ${minutes}m ${seconds}s`;
+		} else {
+		    countdownDiv.textContent = `${minutes}m ${seconds}s`;
+		}
+	    } else {
+		warningDiv.style.display = 'none';
+	    }
+	}
+		
+        async function submitPrediction() {
+            if (!canPredict) {
+                showStatus('You can only predict once every 24 hours', 'error');
+                return;
+            }
+            
+            const priceInput = document.getElementById('predictionInput').value;
+            const price = parseFloat(priceInput);
+            
+            if (!price || price < 0.10 || price > 10.00) {
+                showStatus('Please enter a valid price between $0.100000 and $10.000000', 'error');
+                return;
+            }
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const statusDiv = document.getElementById('predictionStatus');
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Processing...';
+            statusDiv.innerHTML = `
+                <div class="status info">
+                    <div class="spinner"></div>
+                    <div style="margin-top: 10px;">⏳ Submitting to blockchain...</div>
+                    <div style="font-size:0.9em; margin-top:5px;">May take around 2 minutes</div>
+                </div>
+            `;
+            
+            try {
+                // Convert to integer micro-cents BEFORE sending.
+                // Sending a float lets IEEE-754 representation issues sneak in;
+                // sending an int eliminates the entire class of bug at the wire boundary.
+                // Backend also rounds defensively, so either form works post-fix.
+                const priceMicroInt = Math.round(price * 1000000);
+                const response = await fetch('oracle-submit-prediction.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        code: currentUser.code,
+                        username: currentUser.username,
+                        address: currentUser.address,
+                        prediction: price,            // legacy field (back-compat)
+                        prediction_micro: priceMicroInt  // preferred: integer, no drift
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showStatus(`✓ Prediction submitted!<br><small>TX: ${data.tx_hash.substring(0, 16)}...</small>`, 'success');
+                    
+                    localStorage.setItem('lastPrediction_' + currentUser.username, Date.now().toString());
+                    canPredict = false;
+                    nextPredictionTime = Date.now() + (24 * 60 * 60 * 1000);
+                    
+                    submitBtn.textContent = '✓ Complete';
+                    
+                    document.getElementById('predictionInput').value = '';
+                    
+                    // Mark just-submitted so checkUserPrediction shows "syncing..." state
+                    // until the prediction appears in the next poll cycle.
+                    window._recentlySubmittedAt = Date.now();
+                    showStatus("🔄 Syncing prediction to blockchain - this may take around 2 minutes", "info");
+                    resetPredictionCards('Syncing to blockchain…');
+                    
+                    setTimeout(() => loadGameState(), 1000);
+                } else {
+                    showStatus('✗ ' + data.error, 'error');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Submit Prediction';
+                }
+            } catch (error) {
+                showStatus('Error: ' + error.message, 'error');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Prediction';
+            }
+        }
+        
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('predictionStatus');
+            statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+            
+            setTimeout(() => {
+                statusDiv.innerHTML = '';
+            }, 5000);
+        }
+        
+        async function fetchAdminBalance() {
+            try {
+                const response = await fetch('oracle-query-admin-utxos.php');
+                const data = await response.json();
+                
+                if (data.success && data.utxos) {
+                    let totalBalance = 0;
+                    Object.values(data.utxos).forEach(utxo => {
+                        totalBalance += utxo.value.lovelace;
+                    });
+                    document.getElementById('availableFunds').textContent = 
+                        (totalBalance / 1000000).toFixed(2) + ' ADA';
+                }
+            } catch (error) {
+                console.error('Error fetching admin balance:', error);
+                document.getElementById('availableFunds').textContent = '-- ADA';
+            }
+        }
+        
+        function logout() {
+            sessionStorage.clear();
+            localStorage.clear();
+            window.location.href = 'oracle-register.html';
+        }
+        
+        function disableGuestInteractions() {
+            document.getElementById('predictionInput').disabled = true;
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('submitBtn').textContent = '👁️ Guest Mode';
+
+            // Force the usage badge to always show 0 used · 8 left for observers,
+            // so they see the full allotment available with a real registration.
+            const badge = document.getElementById('predictionUsage');
+            if (badge) {
+                badge.innerHTML = renderUsageBadge(0, 8);
+                badge.classList.remove('exhausted');
+            }
+
+            const predictionForm = document.querySelector('.prediction-form');
+            predictionForm.insertAdjacentHTML('afterbegin', `
+                <div class="observer-banner">
+                    <span class="observer-banner-title">👁️ GUEST OBSERVER MODE</span>
+                    <span class="observer-banner-text">
+                        View only. Get a FREE access code to participate -
+                        DM us on X
+                        <a href="https://x.com/GrahamsNoPlus1" target="_blank" rel="noopener">@GrahamsNoPlus1</a>
+                    </span>
+                </div>
+            `);
+        }
+        
+       function calculateNextScheduledTimes() {
+	    const now = new Date();
+	    
+	    // TX2: Every 6 hours at :15 (0:15, 6:15, 12:15, 18:15 UTC)
+	    const tx2Hours = [0, 6, 12, 18];
+	    const nextPoints = new Date(now);
+	    let foundTX2 = false;
+	    
+	    for (let i = 0; i < tx2Hours.length; i++) {
+		const checkTime = new Date(now);
+		checkTime.setUTCHours(tx2Hours[i], 15, 0, 0);
+		if (checkTime > now) {
+		    nextPoints.setUTCHours(tx2Hours[i], 15, 0, 0);
+		    foundTX2 = true;
+		    break;
+		}
+	    }
+	    if (!foundTX2) {
+		nextPoints.setUTCDate(nextPoints.getUTCDate() + 1);
+		nextPoints.setUTCHours(0, 15, 0, 0);
+	    }
+	    
+	    // TX3/TX4: Days 1,4,7,10,13,16,19,22,25,28 at 6:25/6:35 AM UTC
+	    const tx3Days = [1,4,7,10,13,16,19,22,25,28]; // 26 added temporarily for testing
+	    const nextPayout = new Date(now);
+	    nextPayout.setUTCHours(6, 25, 0, 0);
+	    
+	    // If today's 06:25 UTC fire window has already passed, start checking from tomorrow
+	    if (nextPayout <= now) {
+		nextPayout.setUTCDate(nextPayout.getUTCDate() + 1);
+	    }
+	    
+	    // Find next TX3 day
+	    while (!tx3Days.includes(nextPayout.getUTCDate())) {
+		nextPayout.setUTCDate(nextPayout.getUTCDate() + 1);
+	    }
+	    
+	    // TX4 is 10 minutes after TX3
+	    const nextRemoval = new Date(nextPayout);
+	    nextRemoval.setUTCMinutes(35);
+	    
+	    const options = { 
+		weekday: 'short', 
+		year: 'numeric', 
+		month: 'short', 
+		day: 'numeric', 
+		hour: '2-digit', 
+		minute: '2-digit',
+		timeZone: 'UTC',
+		timeZoneName: 'short'
+	    };
+
+	    // Schedule modal: UTC display
+	    const modalPoints = document.getElementById('nextPointsAward');
+	    const modalPayout = document.getElementById('nextPayout');
+	    const modalRemoval = document.getElementById('nextRemoval');
+	    if (modalPoints) modalPoints.textContent = nextPoints.toLocaleString('en-US', options);
+	    if (modalPayout) modalPayout.textContent = nextPayout.toLocaleString('en-US', options);
+	    if (modalRemoval) modalRemoval.textContent = nextRemoval.toLocaleString('en-US', options);
+
+	    // Inline Next Events box: user's local time, more compact
+	    const formatLocal = (date) => {
+		const dateLabel = date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+		const timeLabel = date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+		let tzName = '';
+		try {
+		    const parts = date.toLocaleTimeString('en-GB', { timeZoneName: 'short' }).split(' ');
+		    tzName = parts[parts.length - 1] || '';
+		} catch (e) {}
+		return `${dateLabel} · ${timeLabel}${tzName ? ' ' + tzName : ''}`;
+	    };
+
+	    const inlinePoints = document.getElementById('inlineNextPoints');
+	    const inlinePayout = document.getElementById('inlineNextPayout');
+	    const inlineRemoval = document.getElementById('inlineNextRemoval');
+	    if (inlinePoints) inlinePoints.textContent = formatLocal(nextPoints);
+	    if (inlinePayout) inlinePayout.textContent = formatLocal(nextPayout);
+	    if (inlineRemoval) inlineRemoval.textContent = formatLocal(nextRemoval);
+	}
+        
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            if (modalId === 'scheduleModal') {
+                calculateNextScheduledTimes();
+            }
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+        
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+        
+        // Auto-refresh game state every 60 seconds (oracle/leaderboard/balance)
+        setInterval(loadGameState, 60000);
+        setInterval(calculateNextScheduledTimes, 60000);
+
+        // Initial population of the inline Next Events box
+        calculateNextScheduledTimes();
+
+        // ============================================================================
+        // TECH MENU HAMBURGER (mobile only)
+        // ============================================================================
+        function toggleTechMenu(forceState) {
+            const btn = document.getElementById('techMenuToggle');
+            const group = document.getElementById('techMenuGroup');
+            if (!btn || !group) return;
+            const willOpen = forceState !== undefined ? forceState : !group.classList.contains('open');
+            group.classList.toggle('open', willOpen);
+            btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        }
+
+        // Close tech menu when clicking outside it
+        document.addEventListener('click', (e) => {
+            const group = document.getElementById('techMenuGroup');
+            const btn = document.getElementById('techMenuToggle');
+            if (!group || !btn) return;
+            if (!group.classList.contains('open')) return;
+            if (group.contains(e.target) || btn.contains(e.target)) return;
+            toggleTechMenu(false);
+        });
+
+        // Close tech menu after any item inside is clicked
+        document.querySelectorAll('#techMenuGroup .tech-link').forEach(item => {
+            item.addEventListener('click', () => {
+                if (window.innerWidth <= 768) {
+                    toggleTechMenu(false);
+                }
+            });
+        });
+
+        // ============================================================================
+        // FLOATING TOOLTIPS (portal-style, escapes overflow:auto/hidden containers)
+        // ============================================================================
+        (function setupFloatingTooltips() {
+            let activeTooltip = null;
+            let activeTrigger = null;
+
+            function show(trigger) {
+                if (activeTrigger === trigger) return;
+                hide();
+
+                const text = trigger.dataset.tooltip || trigger.dataset.cardTooltip;
+                if (!text) return;
+
+                const tip = document.createElement('div');
+                tip.className = 'js-floating-tooltip';
+                tip.textContent = text;
+                document.body.appendChild(tip);
+
+                const tipRect = tip.getBoundingClientRect();
+                const trigRect = trigger.getBoundingClientRect();
+                const VW = window.innerWidth;
+                const VH = window.innerHeight;
+                const MARGIN = 10;
+                const GAP = 10;
+
+                // Try to place above by default
+                let placement = 'above';
+                let top = trigRect.top - tipRect.height - GAP;
+                if (top < MARGIN) {
+                    // Not enough room above → place below
+                    placement = 'below';
+                    top = trigRect.bottom + GAP;
+                }
+
+                // Center horizontally on the trigger
+                let left = trigRect.left + (trigRect.width / 2) - (tipRect.width / 2);
+
+                // Clamp to viewport horizontally
+                if (left < MARGIN) left = MARGIN;
+                if (left + tipRect.width > VW - MARGIN) left = VW - tipRect.width - MARGIN;
+
+                // Calculate arrow position to point at trigger center
+                const triggerCenterX = trigRect.left + (trigRect.width / 2);
+                const arrowLeft = triggerCenterX - left;
+                tip.style.setProperty('--arrow-left', arrowLeft + 'px');
+
+                tip.style.top = top + 'px';
+                tip.style.left = left + 'px';
+                tip.dataset.placement = placement;
+
+                // Trigger fade-in on next frame
+                requestAnimationFrame(() => { tip.style.opacity = '1'; });
+
+                activeTooltip = tip;
+                activeTrigger = trigger;
+            }
+
+            function hide() {
+                if (activeTooltip) {
+                    activeTooltip.remove();
+                    activeTooltip = null;
+                }
+                activeTrigger = null;
+            }
+
+            document.addEventListener('mouseover', (e) => {
+                const trigger = e.target.closest('[data-tooltip], [data-card-tooltip]');
+                if (trigger) show(trigger);
+            });
+
+            document.addEventListener('mouseout', (e) => {
+                // Only hide if leaving the trigger entirely (not moving to a child)
+                const trigger = e.target.closest('[data-tooltip], [data-card-tooltip]');
+                if (trigger && (!e.relatedTarget || !trigger.contains(e.relatedTarget))) {
+                    hide();
+                }
+            });
+
+            // Hide if user scrolls anywhere (tooltip would otherwise float in stale position)
+            document.addEventListener('scroll', hide, true);
+            window.addEventListener('resize', hide);
+        })();
+    </script>
+    
+    <!-- Modals (About, Disclaimer, How To Play, Schedule) -->
+    <!-- Keep all existing modal HTML exactly as is -->
+    <!-- ... (keeping modals from original file) ... -->
+    
+<!--Start of Tawk.to Script-->
+<script type="text/javascript">
+var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+(function(){
+var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+s1.async=true;
+s1.src='https://embed.tawk.to/608eb94d62662a09efc426c3/1f4mo7lgi';
+s1.charset='UTF-8';
+s1.setAttribute('crossorigin','*');
+s0.parentNode.insertBefore(s1,s0);
+})();
+</script>
+<!--End of Tawk.to Script-->
+</body>
+</html>
+ <!-- About Modal -->
+<div id="aboutModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">ℹ️ About Soracles</h2>
+            <button class="modal-close" onclick="closeModal('aboutModal')">&times;</button>
+        </div>
+        <div class="modal-section">
+            <h3>What is Soracles?</h3>
+            <p>Soracles is an oracle-powered prediction game built on the Cardano blockchain. Players predict the future ADA/USD price using real-time Charli3 oracle data, earning points based on their accuracy.</p>
+            
+            <div class="info-box">
+                <strong>Key Features:</strong>
+                <ul>
+                    <li><strong>Real Oracle Integration:</strong> Uses Charli3's decentralized oracle network for ADA/USD price feeds</li>
+                    <li><strong>Smart Contract Powered:</strong> All game logic runs transparently on-chain via Plutus validators</li>
+                    <li><strong>Tiered Accuracy Scoring:</strong> 5 accuracy tiers (50,000, 10,000, 1,000, 100, 50 points) reward precise predictions</li>
+                    <li><strong>ADA Rewards:</strong> Earn real ADA payouts when reaching point thresholds (200, 1,000, 10,000, 50,000 points)</li>
+                    <li><strong>Transparent & Trustless:</strong> All predictions and scores are permanently recorded on the blockchain</li>
+                </ul>
+            </div>
+            
+            <h3 style="margin-top: 25px;">How It Works</h3>
+            <div class="warning-box">
+                <strong>📝 Step 1: Register</strong>
+                <p>Enter your access code, pick a username from the list, and provide your Cardano wallet address for ADA rewards.</p>
+            </div>
+            
+            <div class="warning-box">
+                <strong>🎯 Step 2: Make Predictions</strong>
+                <p>Submit your ADA/USD price predictions. Each access code allows 8 predictions. Predictions mature after 24 hours before points are awarded.</p>
+            </div>
+            
+            <div class="warning-box">
+		    <strong>⏱️ Step 3: Points Awarded (TX2)</strong>
+		    <p>Every 6 hours (0:15, 6:15, 12:15, 18:15 UTC), points are awarded based on prediction accuracy against oracle price.</p>
+		</div>
+            
+            <div class="warning-box">
+		    <strong>💰 Step 4: Claim Rewards (TX3)</strong>
+		    <p>On days 1,4,7,10,13,16,19,22,25,28 at 6:25 AM UTC, ADA is paid out based on points accumulation.</p>
+		</div>
+            
+            <h3 style="margin-top: 25px;">Accuracy Tiers</h3>
+            <ul>
+                <li><strong>Exact Match (±$0.0000):</strong> 50,000 points</li>
+                <li><strong>Excellent (±$0.0002):</strong> 10,000 points</li>
+                <li><strong>Great (±$0.001):</strong> 1,000 points</li>
+                <li><strong>Good (±$0.01):</strong> 100 points</li>
+                <li><strong>Okay (±$0.1):</strong> 50 points</li>
+                <li><strong>Miss (>$0.1):</strong> 0 points</li>
+            </ul>
+            
+            <h3 style="margin-top: 25px;">Payout Tiers</h3>
+            <ul>
+                <li><strong>Tier 1 (50,000+ points):</strong> 100 ADA payout, 50,000 points deducted</li>
+                <li><strong>Tier 2 (10,000-49,999 points):</strong> 20 ADA payout, 10,000 points deducted</li>
+                <li><strong>Tier 3 (1,000-9,999 points):</strong> 10 ADA payout, 1,000 points deducted</li>
+                <li><strong>Tier 4 (200-999 points):</strong> 5 ADA payout, 200 points deducted</li>
+            </ul>
+        </div>
+    </div>
+</div>
+    
+    <!-- Disclaimer Modal -->
+    <div id="disclaimerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">⚠️ Important Disclaimers</h2>
+                <button class="modal-close" onclick="closeModal('disclaimerModal')">&times;</button>
+            </div>
+            <div class="modal-section">
+                <p style="color: var(--text-secondary); font-size: 0.85em; margin-bottom: 16px;">
+                    <em>Version 1.0 - Last updated May 2026</em>
+                </p>
+
+                <div class="danger-box" style="margin-bottom: 16px;">
+                    <strong>TESTING PHASE.</strong> Soracles is experimental software. The smart contract has been tested but may still contain bugs. By participating you accept that we cannot be held liable for contract failures or payout issues, to the extent permitted by law.
+                </div>
+
+                <h3>1. Eligibility</h3>
+                <ul>
+                    <li>You must be 18 or over to participate</li>
+                    <li>Not available where participation would be unlawful in your jurisdiction</li>
+                    <li>One active registration per person</li>
+                </ul>
+
+                <h3>2. Free Entry. No Payment Required.</h3>
+                <ul>
+                    <li>Participation is completely free of charge</li>
+                    <li>No payment, deposit, or consideration of any kind is required to enter</li>
+                    <li>Access codes are issued free, solely to manage capacity and deter automated abuse</li>
+                    <li>Donations to the admin wallet are voluntary and do NOT affect outcomes</li>
+                    <li>Delegation to GNP1 stake pool does NOT affect outcomes</li>
+                </ul>
+
+                <h3>3. Nature of the Activity</h3>
+                <div class="info-box">
+                    Soracles is a free educational demonstration of Cardano smart contracts and Charli3 oracle integration. Successful predictions reflect participant judgement applied to market knowledge, oracle timing, and pricing dynamics - skills developed through engagement with the technology. ADA rewards are incentives for engaging with the educational content, not a commercial product.
+                </div>
+
+                <h3>4. No Warranties</h3>
+                <ul>
+                    <li>The smart contract is experimental and may contain errors</li>
+                    <li>Payouts depend on contract balance; once reserves are exhausted, no further payouts are possible</li>
+                    <li>We make no warranty that the contract will operate without error</li>
+                    <li>To the extent permitted by law, we accept no liability for losses arising from contract bugs, blockchain congestion, oracle outages, or wallet errors</li>
+                </ul>
+
+                <h3>5. Oracle Pricing</h3>
+                <div class="warning-box">
+                    Scoring uses the <a href="https://charli3.io/" target="_blank" style="color:#17c0eb;">Charli3</a> oracle price closest in time to when points are awarded. This price may be up to 6 hours stale relative to live market values. The oracle price used at scoring time is final.
+                </div>
+
+                <h3>6. Privacy &amp; Blockchain Data</h3>
+                <ul>
+                    <li>Your wallet address and predictions are recorded on the public Cardano blockchain</li>
+                    <li>This data is permanent, public, and cannot be deleted - a property of blockchain technology, not within our control</li>
+                    <li>Usernames come from a generic list and do not identify you personally</li>
+                    <li>Use a secondary wallet if privacy is a concern</li>
+                </ul>
+
+                <h3>7. Tax</h3>
+                <ul>
+                    <li>You are responsible for declaring any ADA received in line with your local tax rules</li>
+                    <li>We do not provide tax advice</li>
+                </ul>
+
+                <h3>8. Not Financial Advice</h3>
+                <ul>
+                    <li>Soracles is for educational purposes only</li>
+                    <li>Nothing in this game is investment, financial, or trading advice</li>
+                    <li>ADA price predictions here are not forecasts and should not influence your investment decisions</li>
+                </ul>
+
+                <h3>9. Capacity &amp; Removal</h3>
+                <ul>
+                    <li>Maximum 16 active participants at any time (smart contract datum size limit)</li>
+                    <li>Slots free up as users finish their predictions or become inactive</li>
+                    <li>Inactive users (no prediction within 24h) are automatically removed</li>
+                </ul>
+
+                <h3>10. Changes</h3>
+                <p>These terms may be updated. The current version is shown on the registration page and inside the game.</p>
+            </div>
+        </div>
+    </div>
+   <!-- How To Play Modal -->
+<div id="howToPlayModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">🎮 How To Play</h2>
+            <button class="modal-close" onclick="closeModal('howToPlayModal')">&times;</button>
+        </div>
+        <div class="modal-section">
+            <h3>Getting Started</h3>
+            <div class="info-box">
+                <strong>Step 1: Get an Access Code</strong>
+                <p>Contact the pool operator to receive a free access code. Each code allows 8 predictions.</p>
+            </div>
+            
+            <div class="info-box">
+                <strong>Step 2: Register</strong>
+                <p>Enter your access code, choose a username, and provide your Cardano wallet address for rewards.</p>
+            </div>
+            
+            <h3 style="margin-top: 25px;">Making Predictions</h3>
+            <div class="warning-box">
+                <strong>Submit Your Prediction</strong>
+                <ul>
+                    <li>Enter your predicted ADA/USD price (e.g., 0.6234)</li>
+                    <li>Click "Submit Prediction" to record it on-chain</li>
+                    <li>Wait 24 hours before you can submit your next prediction</li>
+                    <li>You can submit up to 8 predictions per access code</li>
+                </ul>
+            </div>
+            
+           <h3 style="margin-top: 25px;">Earning Points</h3>
+<p>Points are awarded every 6 hours (0:15, 6:15, 12:15, 18:15 UTC) based on your prediction accuracy:</p>
+            <ul>
+                <li><strong>Exact Match (±$0.0000):</strong> 50,000 points</li>
+                <li><strong>Excellent (±$0.0002):</strong> 10,000 points</li>
+                <li><strong>Great (±$0.001):</strong> 1,000 points</li>
+                <li><strong>Good (±$0.01):</strong> 100 points</li>
+                <li><strong>Okay (±$0.1):</strong> 50 points</li>
+                <li><strong>Miss (>$0.1):</strong> 0 points</li>
+            </ul>
+            
+            <h3 style="margin-top: 25px;">Claiming Rewards</h3>
+            <div class="info-box">
+                <strong>Payout Thresholds</strong>
+                <ul>
+                    <li><strong>200 points:</strong> Eligible for 5 ADA</li>
+                    <li><strong>1,000 points:</strong> Eligible for 10 ADA</li>
+                    <li><strong>10,000 points:</strong> Eligible for 20 ADA</li>
+                    <li><strong>50,000 points:</strong> Eligible for 100 ADA</li>
+                </ul>
+                <p>When you reach a threshold, payouts are processed every 3 days at 6:25 AM UTC, sending ADA directly to your wallet!</p>
+            </div>
+            
+            <h3 style="margin-top: 25px;">Tips for Success</h3>
+            <div class="warning-box">
+                <strong>Strategy Tips:</strong>
+                <ul>
+                    <li>Check current oracle price before predicting</li>
+                    <li>Oracle updates approximately every 6 hours</li>
+                    <li>Points awarded based on oracle price at calculation time</li>
+                    <li>An exact match gives maximum 50,000 points!</li>
+                    <li>You can accumulate points from multiple predictions</li>
+                </ul>
+            </div>
+            
+           <h3 style="margin-top: 25px;">Understanding the Timeline</h3>
+		<ol style="margin-left: 20px; line-height: 1.8;">
+		    <li><strong>Submit Prediction:</strong> Instant - your prediction is recorded on-chain</li>
+		    <li><strong>Wait 24 Hours:</strong> Required maturity time before points can be awarded</li>
+		    <li><strong>Points Awarded:</strong> Every 6 hours (0:15, 6:15, 12:15, 18:15 UTC), accuracy is calculated and points are awarded</li>
+		    <li><strong>Accumulate Points:</strong> Make more predictions to increase your score</li>
+		    <li><strong>Reach Threshold:</strong> Get to 200, 1,000, 10,000, or 50,000 points</li>
+		    <li><strong>Receive Payout:</strong> On days 1,4,7,10,13,16,19,22,25,28 at 6:25 AM UTC, ADA is sent to your wallet</li>
+		</ol>
+        </div>
+    </div>
+</div>
+    <!-- Schedule Modal -->
+    <!-- Rewards Modal -->
+    <div id="rewardsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">🏆 Rewards</h2>
+                <button class="modal-close" onclick="closeModal('rewardsModal')">&times;</button>
+            </div>
+            <div class="modal-section">
+                <p style="text-align:center; font-size:1.05em; color:var(--text-secondary); margin-bottom:25px; line-height:1.5;">
+                    Collect points over <strong style="color:var(--gold);">8 predictions</strong> to cash them in for ADA.<br>
+                    Each prediction earns points based on accuracy. Each payout tier requires a points threshold.
+                </p>
+
+                <h3 style="color:var(--gold); margin:25px 0 8px 0; text-align:center;">⚡ Earn Points Per Prediction</h3>
+                <p style="text-align:center; color:var(--text-muted); font-size:0.9em; margin-bottom:20px;">
+                    Accuracy is how close your prediction is to the oracle's ADA/USD price at scoring time.
+                </p>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:30px;">
+                    <div style="background:rgba(255,215,0,0.1); border-left:4px solid #FFD700; padding:14px; border-radius:8px;">
+                        <div style="font-size:1.4em; margin-bottom:4px;">🎯</div>
+                        <div style="font-weight:700; color:#FFD700; font-size:1.05em;">Exact Match</div>
+                        <div style="color:var(--text-secondary); font-size:0.85em; margin:6px 0;">Predicted price equals oracle exactly</div>
+                        <div style="color:#FFD700; font-size:1.5em; font-weight:700;">50,000 pts</div>
+                    </div>
+                    <div style="background:rgba(46,213,115,0.1); border-left:4px solid #2ed573; padding:14px; border-radius:8px;">
+                        <div style="font-size:1.4em; margin-bottom:4px;">⭐</div>
+                        <div style="font-weight:700; color:#2ed573; font-size:1.05em;">Excellent</div>
+                        <div style="color:var(--text-secondary); font-size:0.85em; margin:6px 0;">Within ±$0.0002</div>
+                        <div style="color:#2ed573; font-size:1.5em; font-weight:700;">10,000 pts</div>
+                    </div>
+                    <div style="background:rgba(23,192,235,0.1); border-left:4px solid #17c0eb; padding:14px; border-radius:8px;">
+                        <div style="font-size:1.4em; margin-bottom:4px;">✨</div>
+                        <div style="font-weight:700; color:#17c0eb; font-size:1.05em;">Great</div>
+                        <div style="color:var(--text-secondary); font-size:0.85em; margin:6px 0;">Within ±$0.001</div>
+                        <div style="color:#17c0eb; font-size:1.5em; font-weight:700;">1,000 pts</div>
+                    </div>
+                    <div style="background:rgba(255,165,0,0.1); border-left:4px solid #FFA500; padding:14px; border-radius:8px;">
+                        <div style="font-size:1.4em; margin-bottom:4px;">👍</div>
+                        <div style="font-weight:700; color:#FFA500; font-size:1.05em;">Good</div>
+                        <div style="color:var(--text-secondary); font-size:0.85em; margin:6px 0;">Within ±$0.01</div>
+                        <div style="color:#FFA500; font-size:1.5em; font-weight:700;">100 pts</div>
+                    </div>
+                    <div style="background:rgba(168,179,208,0.1); border-left:4px solid #a8b3d0; padding:14px; border-radius:8px;">
+                        <div style="font-size:1.4em; margin-bottom:4px;">📌</div>
+                        <div style="font-weight:700; color:#a8b3d0; font-size:1.05em;">Okay</div>
+                        <div style="color:var(--text-secondary); font-size:0.85em; margin:6px 0;">Within ±$0.10</div>
+                        <div style="color:#a8b3d0; font-size:1.5em; font-weight:700;">50 pts</div>
+                    </div>
+                    <div style="background:rgba(255,71,87,0.1); border-left:4px solid #ff4757; padding:14px; border-radius:8px; opacity:0.7;">
+                        <div style="font-size:1.4em; margin-bottom:4px;">❌</div>
+                        <div style="font-weight:700; color:#ff4757; font-size:1.05em;">Miss</div>
+                        <div style="color:var(--text-secondary); font-size:0.85em; margin:6px 0;">Beyond ±$0.10</div>
+                        <div style="color:#ff4757; font-size:1.5em; font-weight:700;">0 pts</div>
+                    </div>
+                </div>
+
+                <h3 style="color:var(--gold); margin:25px 0 8px 0; text-align:center;">💰 Cash In Points for ADA</h3>
+                <p style="text-align:center; color:var(--text-muted); font-size:0.9em; margin-bottom:20px;">
+                    Every payout day (1, 4, 7, 10, 13, 16, 19, 22, 25, 28 of each month at 6:25 UTC),<br>
+                    eligible players receive ADA based on their banked points.
+                </p>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px;">
+                    <div style="background:linear-gradient(135deg, rgba(255,215,0,0.15), rgba(255,215,0,0.05)); border:2px solid #FFD700; padding:18px; border-radius:10px; text-align:center;">
+                        <div style="color:#FFD700; font-size:0.85em; font-weight:700; letter-spacing:0.5px;">TIER 1</div>
+                        <div style="color:var(--text-secondary); margin:10px 0; font-size:1em;">50,000+ points</div>
+                        <div style="color:#FFD700; font-size:1.7em; font-weight:700;">🏆 100 ADA</div>
+                    </div>
+                    <div style="background:linear-gradient(135deg, rgba(46,213,115,0.15), rgba(46,213,115,0.05)); border:2px solid #2ed573; padding:18px; border-radius:10px; text-align:center;">
+                        <div style="color:#2ed573; font-size:0.85em; font-weight:700; letter-spacing:0.5px;">TIER 2</div>
+                        <div style="color:var(--text-secondary); margin:10px 0; font-size:1em;">10,000+ points</div>
+                        <div style="color:#2ed573; font-size:1.7em; font-weight:700;">🥈 20 ADA</div>
+                    </div>
+                    <div style="background:linear-gradient(135deg, rgba(23,192,235,0.15), rgba(23,192,235,0.05)); border:2px solid #17c0eb; padding:18px; border-radius:10px; text-align:center;">
+                        <div style="color:#17c0eb; font-size:0.85em; font-weight:700; letter-spacing:0.5px;">TIER 3</div>
+                        <div style="color:var(--text-secondary); margin:10px 0; font-size:1em;">1,000+ points</div>
+                        <div style="color:#17c0eb; font-size:1.7em; font-weight:700;">🥉 10 ADA</div>
+                    </div>
+                    <div style="background:linear-gradient(135deg, rgba(255,165,0,0.15), rgba(255,165,0,0.05)); border:2px solid #FFA500; padding:18px; border-radius:10px; text-align:center;">
+                        <div style="color:#FFA500; font-size:0.85em; font-weight:700; letter-spacing:0.5px;">TIER 4</div>
+                        <div style="color:var(--text-secondary); margin:10px 0; font-size:1em;">200+ points</div>
+                        <div style="color:#FFA500; font-size:1.7em; font-weight:700;">🎖️ 5 ADA</div>
+                    </div>
+                </div>
+
+                <div style="margin-top:25px; padding:14px; background:rgba(23,192,235,0.08); border-left:3px solid #17c0eb; border-radius:6px;">
+                    <strong style="color:#17c0eb;">💡 Tip:</strong>
+                    <span style="color:var(--text-secondary); font-size:0.95em;">
+                        When you cash in, the corresponding points are deducted from your balance. A single Exact Match alone earns the top 100 ADA payout - accuracy beats volume.
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schedule Modal -->
+    <div id="scheduleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">📅 Scheduled Transactions</h2>
+                <button class="modal-close" onclick="closeModal('scheduleModal')">&times;</button>
+            </div>
+            <div class="modal-section">
+                <div class="info-box">
+                    <h3 style="margin-bottom: 15px;">Next Scheduled Events (UTC)</h3>
+                    
+		<div style="background: rgba(46, 213, 115, 0.1); border-left: 4px solid #2ed573; padding: 15px; margin-bottom: 15px; border-radius: 8px;">
+		    <strong style="color: #2ed573; font-size: 1.1em;">⏱️ Points Awards (Every 6 hours at :15 past)</strong>
+		    <p style="margin: 10px 0 5px 0; font-size: 1.2em;" id="nextPointsAward">Calculating...</p>
+		    <p style="color: var(--text-secondary); font-size: 0.9em; margin: 0;">0:15, 6:15, 12:15, 18:15 UTC daily</p>
+		</div>
+                    
+                    <div style="background: rgba(255, 165, 0, 0.1); border-left: 4px solid #FFA500; padding: 15px; margin-bottom: 15px; border-radius: 8px;">
+    <strong style="color: #FFA500; font-size: 1.1em;">💰 ADA Payouts (6:25 AM UTC on days 1,4,7,10,13,16,19,22,25,28)</strong>
+    <p style="margin: 10px 0 5px 0; font-size: 1.2em;" id="nextPayout">Calculating...</p>
+    <p style="color: var(--text-secondary); font-size: 0.9em; margin: 0;">ADA rewards sent to eligible players</p>
+</div>
+                    
+                <div style="background: rgba(255, 71, 87, 0.1); border-left: 4px solid #ff4757; padding: 15px; border-radius: 8px;">
+    <strong style="color: #ff4757; font-size: 1.1em;">🗑️ Player Removal (6:35 AM UTC on days 1,4,7,10,13,16,19,22,25,28)</strong>
+    <p style="margin: 10px 0 5px 0; font-size: 1.2em;" id="nextRemoval">Calculating...</p>
+    <p style="color: var(--text-secondary); font-size: 0.9em; margin: 0;">Inactive or exhausted players deregistered</p>
+</div>   
+                </div>

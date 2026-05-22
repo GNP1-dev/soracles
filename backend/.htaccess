@@ -1,0 +1,50 @@
+# Block ALL PHP files first
+<FilesMatch "\.php$">
+    Require all denied
+</FilesMatch>
+
+# Allow specific quiz endpoints
+<FilesMatch "^(quiz-validate-code|quiz-consume-code|quiz-get-questions|quiz-submit|quiz-get-leaderboard|quiz-query-utxo|quiz-get-current-datum|quiz-get-monitor-stats|quiz-claim-prize|quiz-manage-codes|quiz-admin-auth|quiz-get-all-submissions)\.php$">
+    Require all granted
+</FilesMatch>
+
+# Allow Oracle Prediction Game endpoints
+<FilesMatch "^(oracle-validate-code|oracle-register-user|oracle-submit-prediction|oracle-get-state|oracle-check-capacity|oracle-tx2-award|oracle-tx3-payout|oracle-tx4-remove-users|oracle-manage-codes|oracle-admin-auth|oracle-verify-session|oracle-query-admin-utxos|oracle-consolidate-utxos|oracle-cleanup-small-utxos|oracle-lookup-user|oracle-manual-cleanup|oracle-admin|oracle-query-contract)\.php$">
+    Require all granted
+</FilesMatch>
+
+# Allow giveaway endpoints
+<FilesMatch "^(submit-entry|validate-code|check-auth|authenticate)\.php$">
+    Require all granted
+</FilesMatch>
+
+# Monitor HTML - LAN ONLY
+<Files "quiz-monitor.html">
+    Require ip 192.168.0.0/16 127.0.0.1 ::1
+</Files>
+
+# Allow HTML files
+<FilesMatch "\.html$">
+    Require all granted
+</FilesMatch>
+
+# Allow giveaway JSON files to be read
+<FilesMatch "\.json$">
+    Require all granted
+</FilesMatch>
+
+# Block sensitive files
+<FilesMatch "\.(skey|vkey|addr|pkh|odt)$">
+    Require all denied
+</FilesMatch>
+
+# Block sensitive PHP controllers
+<Files "giveaway-controller.php">
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+<Files "select-winners.php">
+    Order Allow,Deny
+    Deny from all
+</Files>
